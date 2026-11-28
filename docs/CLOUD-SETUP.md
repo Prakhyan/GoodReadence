@@ -1,6 +1,6 @@
 # Personal cloud sync — setup and architecture
 
-**Provider client IDs are currently blank. Real sign-in is not activated or certified with provider accounts yet.** The adapters and native DOM interface are implemented; ZIP, QR and folder backups remain usable. Finish the registrations and real-account checks below before advertising live cloud connections.
+**Google Drive is configured for registered test users; real-account acceptance is still pending.** The Google Cloud project is `custom-curve-516116-m3` (GoodReadence), with the Drive API enabled and only `drive.file` declared. Its Web client allows `https://goodreadence.vercel.app`; local preview origins are not registered. Google Auth Platform remains in Testing. Dropbox and OneDrive client IDs remain blank. ZIP, QR and folder backups remain usable. Finish the real-account checks and Google's publishing requirements before advertising public cloud connections.
 
 Only public app/client IDs belong in `cloud-config.json`. Never add secrets, tokens or passwords. Private sync calls go directly from the browser to the selected provider; they never use GoodReadence's public-catalogue APIs. No private-file server or database is required.
 
