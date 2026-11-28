@@ -520,6 +520,13 @@ function askRm(b,inBook){
 }
 $('#cf').onclick=e=>{if(e.target.id==='cf')e.target.hidden=true};
 $('#rb').onclick=()=>{if(!bk){toast('Open a book from the library first');return}askRm(bk,1)};
+function paintShelfCover(image,entry){
+  image.onerror=null;image.hidden=!entry;
+  if(!entry){image.removeAttribute('src');return}
+  const fallback=()=>cover(entry,0).toDataURL('image/jpeg',.85);
+  image.onerror=()=>{image.onerror=null;image.src=fallback()};
+  image.src=typeof entry.cover==='string'&&entry.cover&&entry.cover!=='undefined'?entry.cover:fallback();
+}
 function shelf(){
   const shelfElement=$('#shelf');
   shelfElement.replaceChildren();
@@ -527,17 +534,16 @@ function shelf(){
   const readOrder=recent.filter(book=>book.lastReadAt).sort((a,b)=>b.lastReadAt-a.lastReadAt);
   const featured=readOrder[0]||recent.find(book=>!book.fin)||recent[0];
   const previous=readOrder.find(book=>book.id!==featured?.id)||recent.filter(book=>book.id!==featured?.id&&((book.last||0)>0||(book.max||0)>0)).sort((a,b)=>b.ts-a.ts)[0];
-  const previousImage=$('#previousCover');previousImage.hidden=!previous;
-  if(previous){previousImage.src=previous.cover;previousImage.alt='Previously read: '+previous.name}else{previousImage.removeAttribute('src');previousImage.alt=''}
+  const previousImage=$('#previousCover');paintShelfCover(previousImage,previous);
+  previousImage.alt=previous?'Previously read: '+previous.name:'';
   $('#collection').hidden=!featured;
-  $('#featureCover').hidden=!featured;
+  paintShelfCover($('#featureCover'),featured);
   $('#featureTitle').textContent=featured?featured.name:'Your shelf is empty.';
   $('#featureLabel').textContent=featured?'Continue reading':'Your shelf';
   $('#featureInfo').textContent=featured?readingPosition(featured):'Add a PDF or EPUB, or choose a book from the public library.';
   $('#featureAction').textContent=featured?'Open book →':'Add your first book';
 $('#featureAction').onclick=()=>featured?openBook(featured):$('#f').click();
   if(!featured)return;
-  $('#featureCover').src=featured.cover;
   $('#bookCount').textContent=lib.length;
   const query=$('#shelfQuery').value.trim().toLocaleLowerCase();
   const matches=recent.filter(book=>book.name.toLocaleLowerCase().includes(query));
@@ -547,7 +553,7 @@ $('#featureAction').onclick=()=>featured?openBook(featured):$('#f').click();
     const card=document.createElement('article');
     card.className='shelf-card';card.dataset.bookId=entry.id;
     card.innerHTML='<button class="book-link"><img alt=""><strong></strong><small></small></button><details><summary aria-label="Book options">•••</summary><div><button>Change cover</button><button>Cover styles</button><button>Remove book</button></div></details>';
-    card.querySelector('img').src=entry.cover;
+    paintShelfCover(card.querySelector('img'),entry);
     card.querySelector('strong').textContent=entry.name;
     card.querySelector('small').textContent=readingPosition(entry);
     card.querySelector('.book-link').onclick=()=>openBook(entry);
@@ -563,7 +569,16 @@ $('#importBook').onclick=()=>$('#f').click();
 $('#brandHome').onclick=()=>{document.documentElement.classList.remove('library-entry');const intro=$('#intro');intro.hidden=false;intro.scrollTop=0;try{localStorage.removeItem('gr:introSeen')}catch(e){}};
 $('#brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#brandHome').click()}};
 $('#enterLibrary').onclick=()=>{const intro=$('#intro');intro.classList.add('leaving');setTimeout(()=>{intro.hidden=true;intro.classList.remove('leaving')},520);try{localStorage.setItem('gr:introSeen','1')}catch(e){}};
-try{if(localStorage.getItem('gr:introSeen')==='1')$('#intro').hidden=true}catch(e){}
+try{if(document.documentElement.classList.contains('library-entry')||localStorage.getItem('gr:introSeen')==='1')$('#intro').hidden=true}catch(e){}
+// The landing page scrolls in the document; the shelf and reader have their own viewport.
+function syncReadingRoomViewport(){
+  const root=document.documentElement,inRoom=$('#intro').hidden;
+  if(root.classList.contains('reading-room')===inRoom)return;
+  root.classList.toggle('reading-room',inRoom);
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+new MutationObserver(syncReadingRoomViewport).observe($('#intro'),{attributes:true,attributeFilter:['hidden']});
+syncReadingRoomViewport();
 $('#featureAction').onclick=()=>$('#f').click();
 $('#shelfQuery').oninput=shelf;
 $('#shelfOrder').onchange=shelf;
