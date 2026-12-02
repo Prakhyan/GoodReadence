@@ -8,7 +8,8 @@ function check(books,evidence={}){
  assert(Object.keys(allowed).every(id=>ids.has(id)),'Unreviewed download source');
  for(const b of books){
   assert(Number.isSafeInteger(b.id)&&b.id>0,'Invalid stable book ID');
-  assert(b.cover.startsWith('public-books/')&&!b.cover.includes('..')&&!b.cover.includes('\\'),'Cover must remain in managed public assets');
+  assert(b.cover===null&&b.coverKind==='unavailable'||typeof b.cover==='string'&&b.cover.startsWith('public-books/')&&!b.cover.includes('..')&&!b.cover.includes('\\'),'Cover must be a managed source image or explicitly unavailable');
+  assert(!b.cover||b.cover.endsWith('.jpg')&&['historical-cover','title-page','edition-cover'].includes(b.coverKind)&&/^https:\/\//.test(b.coverSource),'A source image and provenance are required; generated cover designs are excluded');
   assert.equal(allowed[b.id]?.url,b.delivery.url,'Download source changed outside its review');assert.equal(allowed[b.id]?.format,b.delivery.format,'Download format changed outside its review');
   assert(!urls.has(b.delivery.url),'Duplicate source download URL');urls.set(b.delivery.url,b.id);
   const proof=records.get(b.id);assert(proof?.accepted,'Edition requires a permission/completeness review: '+b.id);
