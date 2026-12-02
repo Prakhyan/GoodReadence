@@ -4,7 +4,7 @@ export class SyncManager extends EventTarget {
     local;
     provider = null;
     profile = null;
-    status = { phase: 'disconnected', message: 'Not connected', auto: true };
+    status = { phase: 'disconnected', message: 'Not connected', auto: true, syncFiles: true };
     generation = 0;
     connecting = null;
     running = null;
@@ -12,6 +12,7 @@ export class SyncManager extends EventTarget {
     hidden = new Set();
     change = 0;
     downloads = new Map();
+    confirmInitial;
     constructor(local) {
         super();
         this.local = local;
@@ -26,7 +27,7 @@ export class SyncManager extends EventTarget {
     }
     publish(phase, message, progress) { this.status = { ...this.status, phase, message, provider: this.provider?.id, progress }; this.dispatchEvent(new Event('status')); }
     async initialize() { const saved = await this.local.setting('connection'); if (saved)
-        this.status = { ...this.status, phase: 'reconnect', provider: saved.provider, auto: saved.auto, lastSynced: saved.lastSynced, message: 'Reconnect to resume cloud sync. Saved books stay available.' }; this.dispatchEvent(new Event('status')); }
+        this.status = { ...this.status, phase: 'reconnect', provider: saved.provider, auto: saved.auto, syncFiles: saved.syncFiles !== false, lastSynced: saved.lastSynced, message: 'Reconnect to resume cloud sync. Saved books stay available.' }; this.dispatchEvent(new Event('status')); }
     async connect(provider) { if (this.status.phase === 'connecting' || this.running)
         throw new CloudError('Wait for the current sync, or disconnect it first.'); if (this.provider)
         await this.disconnect(); const generation = ++this.generation; this.connecting = provider; this.publish('connecting', 'Opening secure sign-in…'); try {
@@ -40,6 +41,16 @@ export class SyncManager extends EventTarget {
         this.profile = profile;
         this.hidden = new Set(await this.local.setting('hidden:' + profile.id) || []);
         await this.persist();
+        const index = await provider.readLibraryState(), journals = await provider.readDeviceStates(), remote = index || journals.length ? await mergeStates([...(index ? [index] : []), ...journals], this.local.host.deviceId) : null;
+        if (remote && this.confirmInitial) {
+            const local = await this.local.snapshot(profile.id, this.hidden), merged = await mergeStates([remote, local.state], this.local.host.deviceId), approved = await this.confirmInitial({ remoteBooks: Object.keys(remote.books).length, localBooks: Object.keys(local.state.books).length, conflictCopies: Object.values(merged.books).filter(b => b.metadata.grConflictOf).length, duplicateFiles: Object.keys(merged.books).length - new Set(Object.values(merged.books).map(b => b.hash)).size });
+            if (!approved) {
+                await this.disconnect();
+                return;
+            }
+            if (generation !== this.generation)
+                return;
+        }
         await this.sync();
     }
     catch (e) {
@@ -49,8 +60,10 @@ export class SyncManager extends EventTarget {
             this.publish(e instanceof CloudError && e.code === 'auth' ? 'reconnect' : 'error', e.message);
         throw e;
     } }
-    persist() { return this.local.save('connection', this.profile ? { provider: this.profile.provider, auto: this.status.auto, lastSynced: this.status.lastSynced } : null); }
+    persist() { return this.local.save('connection', this.profile ? { provider: this.profile.provider, auto: this.status.auto, syncFiles: this.status.syncFiles, lastSynced: this.status.lastSynced } : null); }
     async disconnect() { ++this.generation; clearTimeout(this.timer); const p = this.provider || this.connecting; this.connecting = null; this.provider = null; this.profile = null; await p?.disconnect(); this.downloads.clear(); await this.local.save('connection', null); this.publish('disconnected', 'Disconnected on this device. Cloud copies are kept.'); }
+    setSyncFiles(value) { this.status.syncFiles = value; this.persist().catch(() => { }); this.dispatchEvent(new Event('status')); this.queue(); }
+    async cancel() { await this.disconnect(); }
     setAuto(auto) { this.status.auto = auto; this.persist().catch(() => { }); this.dispatchEvent(new Event('status')); if (auto)
         this.queue(); }
     queue() { this.change++; if (this.status.phase === 'connecting')
@@ -75,7 +88,7 @@ export class SyncManager extends EventTarget {
                 const local = await this.local.snapshot(profile.id, this.hidden), index = await provider.readLibraryState(), journals = await provider.readDeviceStates();
                 let merged = await mergeStates([...(index ? [index] : []), ...journals, local.state], this.local.host.deviceId);
                 this.local.validate(merged);
-                for (const [hash, file] of local.files) {
+                for (const [hash, file] of this.status.syncFiles ? local.files : []) {
                     if (!current())
                         return;
                     this.publish('syncing', 'Saving a book to your ' + profile.displayName + '…', 0);

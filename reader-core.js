@@ -206,7 +206,7 @@ async function turn(d){
 
 /* Extras: highlights, bookmarks, drawer, search, contents, thumbnails, sound, preferences */
 const MC=['#ffe066','#8fdaa7','#83c9f4','#f6a3c1'],BR=[0,.2,.4,.6],dw=$('#dr'),bar=$('#bar');
-const THEMES=[{n:'Ivory',t:1,bg:'#ece6dc',bar:'#fbf8f2',fg:'#2b2722',ink:'#2b2722',sf:'#2b27220d',bd:'#2b272224',ac:'#8a5a2e'},{n:'Midnight',t:4,bg:'#12151f',bar:'#1a1f2e',fg:'#ece6da',ink:'#ece6da',sf:'#ffffff10',bd:'#ffffff24',ac:'#d4b27a'},{n:'Light',t:2,bg:'#eceef1',bar:'#ffffff',fg:'#1c1c1e',ink:'#1c1c1e',sf:'#0000000a',bd:'#00000022',ac:'#2563eb'},{n:'Warm',t:0,bg:'#e4dccd',bar:'#fbf8f1',fg:'#3a2f1e',ink:'#3a2f1e',sf:'#0000000a',bd:'#00000022',ac:'#9a5b13'}];
+const THEMES=[{n:'Ivory',t:1,bg:'#ece6dc',bar:'#fbf8f2',fg:'#2b2722',ink:'#2b2722',sf:'#2b27220d',bd:'#2b272224',ac:'#8a5a2e'},{n:'Midnight',t:4,bg:'#12151f',bar:'#1a1f2e',fg:'#ece6da',ink:'#ece6da',sf:'#ffffff10',bd:'#ffffff24',ac:'#d4b27a'},{n:'Light',t:2,bg:'#eceef1',bar:'#ffffff',fg:'#1c1c1e',ink:'#1c1c1e',sf:'#0000000a',bd:'#00000022',ac:'#2563eb'},{n:'Warm',t:0,bg:'#e4dccd',bar:'#fbf8f1',fg:'#3a2f1e',ink:'#3a2f1e',sf:'#0000000a',bd:'#00000022',ac:'#9a5b13'},{n:'OLED Black',t:2,bg:'#000000',bar:'#08070a',fg:'#e7e4e9',ink:'#e7e4e9',sf:'#ffffff0c',bd:'#48414e',ac:'#c3a1ef'},{n:'Warm Amber',t:2,bg:'#21180f',bar:'#2d2115',fg:'#f3cf92',ink:'#f3cf92',sf:'#ffffff0c',bd:'#756044',ac:'#f3cf92'}];
 const PT=[{n:'Soft paper',l:.7,d:1000},{n:'Hardcover',l:.12,d:1300},{n:'Quick flip',l:.45,d:620},{n:'Fluttering',l:1.4,d:900}];
 const SN=[{n:'Soft paper',t:'bandpass',f:[2600,4200],q:.6,g:.9,ev:20,cg:.5,tf:140,tg:.12},{n:'Crisp page',t:'highpass',f:[2200,3800],q:.7,g:.8,ev:45,cg:.9,tf:200,tg:.07},{n:'Hardcover',t:'lowpass',f:[900,1800],q:.6,g:1.1,ev:12,cg:.4,tf:90,tg:.5},{n:'Parchment',t:'bandpass',f:[1500,2600],q:.8,g:.9,ev:70,cg:.8,tf:160,tg:.1},{n:'No sound'},{n:'Thin paperback',t:'highpass',f:[1450,3100],q:.65,g:.42,ev:35,cg:.32,tf:110,tg:.045},{n:'Linen paper',t:'bandpass',f:[920,2450],q:.72,g:.55,ev:26,cg:.27,tf:95,tg:.06},{n:'Newsprint',t:'highpass',f:[900,2900],q:.55,g:.68,ev:52,cg:.5,tf:85,tg:.04},{n:'Glossy magazine',t:'bandpass',f:[1800,5200],q:1.2,g:.52,ev:11,cg:.34,tf:190,tg:.08}];
 let pageVolume=.5;
@@ -356,7 +356,7 @@ addEventListener('pointerup',e=>{
   else if(er){const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;hl[p]=(hl[p]||[]).filter(([a,b,c,d])=>!(u>=a&&u<=a+c&&v>=b&&v<=b+d))}
   else if(w>=6||h>=6)(hl[p]=hl[p]||[]).push([(x-r.left)/r.width,(y-r.top)/r.height,w/r.width,h/r.height,MC[mkc]]);
   if(er){const K=[(x-r.left)/r.width,(y-r.top)/r.height,w/r.width,h/r.height];if(w<6&&h<6){K[0]-=.012;K[1]-=.012;K[2]=K[3]=.024}window.eraseInkInRect?.(p,K,r.width/r.height)}
-  marks(m.pg,p);save();lists();
+  marks(m.pg,p);save();lists();if(!er&&bk&&pdf)window.GRKnowledge?.capture(bk,pdf);
 });
 
 function cut(a,[ex,ey,ew,eh]){
@@ -385,7 +385,7 @@ const sv=()=>{try{localStorage.setItem('cc:s',JSON.stringify(S))}catch(e){}};
 const fmt=x=>{x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 function toast(t){const e=$('#ts');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2600)}
-function theme(){const T=THEMES[th],r=document.documentElement.style,B=T.b||{bg:T.bar,ink:T.ink,sf:T.sf,bd:T.bd,ac:T.ac};tone=T.t;['bg','bar','fg','ink','sf','bd','ac'].forEach(k=>r.setProperty('--'+k,T[k]));[bar,$('#bh')].forEach(e=>e.style.cssText='--bb:'+B.bg+';--ink:'+B.ink+';--sf:'+B.sf+';--bd:'+B.bd+';--ac:'+B.ac);$('#tn').textContent=T.n}
+function theme(){const T=THEMES[th],r=document.documentElement.style,B=T.b||{bg:T.bar,ink:T.ink,sf:T.sf,bd:T.bd,ac:T.ac};tone=T.t;['bg','bar','fg','ink','sf','bd','ac'].forEach(k=>r.setProperty('--'+k,T[k]));[bar,$('#bh')].forEach(e=>e.style.cssText='--bb:'+B.bg+';--ink:'+B.ink+';--sf:'+B.sf+';--bd:'+B.bd+';--ac:'+B.ac);$('#tn').textContent=T.n;document.documentElement.dataset.readerComfort=th===4?'oled':th===5?'amber':''}
 
 /* Local library (IndexedDB): books, covers, progress */
 const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('casid',1);r.onupgradeneeded=()=>{r.result.createObjectStore('b',{keyPath:'id'});r.result.createObjectStore('f')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('Close other GoodReadence tabs and try again.'))}catch(e){no(e)}});
@@ -430,7 +430,7 @@ async function addBooks(files){
         if(!file.size)throw Error('This file is empty. Download it fully to your phone before adding it.');
         if(/\.(epub|docx|pptx)$/i.test(file.name)){
           const epub=/\.epub$/i.test(file.name)?await readEpub(file):await window.readOffice(file);
-          const entry={id,name:epub.title,format:/\.epub$/i.test(file.name)?'epub':'office',n:epub.chapters.length,last:0,ts:Date.now()};entry.cover=cover(entry,0).toDataURL();
+          const entry={id,name:epub.title,chapterTitles:epub.chapters.map(c=>c.title),author:epub.author||'',format:/\.epub$/i.test(file.name)?'epub':'office',n:epub.chapters.length,last:0,ts:Date.now()};entry.cover=cover(entry,0).toDataURL();
           feedback.update('Saving '+file.name+' to this device…');await storeBook(file,entry);lib.push(entry);last=entry;added++;continue;
         }
         feedback.update('Opening PDF… '+file.name);
@@ -600,7 +600,7 @@ function track(){
 
 /* Stats, sessions, goals */
 function streak(){
-  const D=k=>Math.round(new Date(k+'T00:00:00')/864e5),ok=a=>a&&(a.m>30||a.p>0),ks=Object.keys(S.days).filter(k=>ok(S.days[k])).sort().reverse();
+  const D=k=>Math.round(new Date(k+'T00:00:00')/864e5),ok=a=>a&&a.m>=300,ks=Object.keys(S.days).filter(k=>ok(S.days[k])).sort().reverse();
   let prev=D(day()),c=0;
   for(const k of ks){const d=D(k);if(prev-d>1)break;c++;prev=d}
   return c;
@@ -623,17 +623,18 @@ const secs=()=>ses?ses.acc+(ses.run?(Date.now()-ses.t0)/1e3:0):0;
 function chip(){$('#ch').textContent=ses&&ses.run?'⏸ '+fmt(secs()):ses?'▶ '+fmt(secs())+' · paused':'▶ Start session'}
 function ssTab(){if(sec!=='ss')return;renderStats($('#ssx'));$('#gt').textContent=S.goal.t==='p'?'Pages':'Minutes';$('#gv').textContent=S.goal.v;$('#sb').textContent=ses&&ses.run?'Pause':'Start'}
 function sesToggle(){
+  if(window.GRActivity){window.GRActivity.toggle();return}
   if(!ses)ses={acc:0,run:0,t0:0};
   if(ses.run){const e=(Date.now()-ses.t0)/1e3;ses.acc+=e;ses.run=0;if(window.recordReadingTime)window.recordReadingTime(ses.t0,Date.now());else Dy().m+=e;if(bk)bk.readSeconds=(bk.readSeconds||0)+e;sv()}else{ses.t0=Date.now();ses.run=1}
   chip();ssTab();
 }
-function autoSes(){sesEnd();if(!document.hidden)sesToggle()}
-function sesEnd(){delete S.cur;
+function autoSes(){if(window.GRActivity){window.GRActivity.start();return}sesEnd();if(!document.hidden)sesToggle()}
+function sesEnd(){if(window.GRActivity){window.GRActivity.stop();return}delete S.cur;
   if(ses&&ses.run)sesToggle();
   if(ses&&ses.acc>=30){S.ses.push({d:day(),s:Math.round(ses.acc)});if(S.ses.length>300)S.ses.shift();sv()}
   ses=null;chip();ssTab();
 }
-setInterval(()=>{if(ses&&ses.run)chip()},1000);
+setInterval(()=>{if(ses&&ses.run)chip()},15000);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(ses&&ses.run)sesToggle();if(ses&&ses.acc>=30){S.cur={d:day(),s:Math.round(ses.acc)};sv()}}
   else if((pdf||$('#epReader')?.open)&&ses&&!ses.run&&!ses.man)sesToggle();
@@ -660,7 +661,7 @@ function stopAmb(){
 }
 function ambientVolume(){
   const s=ambSession;if(!s)return;
-  s.players.forEach((p,i)=>p.volume=Math.max(0,Math.min(1,av*(s.mix[i]||0))));
+  s.players.forEach((p,i)=>p.volume=Math.max(0,Math.min(1,av*(window.GRNarrationDucking??1)*(s.mix[i]||0))));
 }
 function amb(){
   stopAmb();if(!am)return;
@@ -674,7 +675,7 @@ function amb(){
   s.players=[new Audio(track.file),new Audio(track.file)];
   s.players.forEach((p,i)=>{
     p.preload=i?'none':'auto';p.loop=true; // Native looping remains a fallback if the browser suspends UI timers.
-    p.volume=i?0:av;
+    p.volume=i?0:av*(window.GRNarrationDucking??1);
     p.onloadedmetadata=()=>{if(alive()&&(!Number.isFinite(p.duration)||p.duration<600))fail('This recording is incomplete. Keep the ambience folder beside this page and reopen it.')};
     p.onerror=()=>fail('Could not load '+track.label+'. Keep the ambience folder beside this page, then select the sound again.');
     p.onwaiting=()=>{if(alive()&&i===s.active)ambNotice('Loading more of '+track.label+'…')};

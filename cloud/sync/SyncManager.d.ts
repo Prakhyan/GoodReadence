@@ -7,6 +7,7 @@ export interface SyncStatus {
     lastSynced?: number;
     progress?: number;
     auto: boolean;
+    syncFiles: boolean;
 }
 export declare class SyncManager extends EventTarget {
     readonly local: LocalStore;
@@ -20,12 +21,20 @@ export declare class SyncManager extends EventTarget {
     private hidden;
     private change;
     private downloads;
+    confirmInitial?: (preview: {
+        remoteBooks: number;
+        localBooks: number;
+        conflictCopies: number;
+        duplicateFiles: number;
+    }) => Promise<boolean>;
     constructor(local: LocalStore);
     private publish;
     initialize(): Promise<void>;
     connect(provider: CloudStorageProvider): Promise<void>;
     private persist;
     disconnect(): Promise<void>;
+    setSyncFiles(value: boolean): void;
+    cancel(): Promise<void>;
     setAuto(auto: boolean): void;
     queue(): void;
     sync(): Promise<void>;

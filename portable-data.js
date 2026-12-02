@@ -5,6 +5,7 @@
   const encoder=new TextEncoder(), decoder=new TextDecoder();
   const prefKey=k=>k==='cc:s'||/^(fb:|gr:)/.test(k)&&!/^gr:(sync|oauth)/.test(k);
   const safeName=s=>String(s||'book').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,100);
+  const auxiliary=k=>typeof k==='string'&&(/^gr:font:[a-f0-9-]{36}$/.test(k)||k==='gr:reading-history');
   const uuid=()=>crypto.randomUUID();
   function device(){try{let id=localStorage.getItem('gr:sync-device');if(!id){id=uuid();localStorage.setItem('gr:sync-device',id)}return id}catch{return uuid()}}
   const deviceId=device();
@@ -15,9 +16,9 @@
     if(window.GRPortable.beforeCapture)await window.GRPortable.beforeCapture();
     const data=await readDB(),selected=ids?new Set(ids):null;
     data.books=data.books.filter(b=>!selected||selected.has(b.id));
-    data.records=data.records.filter(r=>!selected||selected.has(r.key)||settings&&r.key==='gr:brush');
+    data.records=data.records.filter(r=>!selected&&(settings||!auxiliary(r.key))||selected?.has(r.key)||settings&&(r.key==='gr:brush'||auxiliary(r.key)));
     data.recovery=[];data.books=data.books.filter(b=>{if(!b||typeof b.id!=='string'||typeof b.name!=='string'||!Number.isInteger(b.n)||b.n<1||!data.records.some(r=>r.key===b.id&&r.value instanceof Blob&&r.value.size>0)){data.recovery.push({book:b,reason:'Missing file or unreadable book metadata. Reading data retained for recovery.'});return false}return true});
-    data.records=data.records.filter(r=>data.books.some(b=>b.id===r.key)||r.key==='gr:brush');
+    data.records=data.records.filter(r=>data.books.some(b=>b.id===r.key)||r.key==='gr:brush'||settings&&auxiliary(r.key));
     for(const b of data.books)if(/^data:image\/svg\+xml;base64,/i.test(b.cover||'')){try{const bytes=Uint8Array.from(atob(b.cover.split(',')[1]),c=>c.charCodeAt(0));b.cover=await window.GRCoverData(new Blob([bytes],{type:'image/svg+xml'}))}catch{b.cover=''}}
     data.settings={};if(settings)for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(prefKey(key))data.settings[key]=localStorage.getItem(key)}
     return {...data,kind:'goodreadence-backup',schema:1,createdAt:new Date().toISOString(),deviceId};
@@ -46,12 +47,12 @@
     if(b.annotations){if(typeof b.annotations!=='object'||Array.isArray(b.annotations))throw Error('Invalid highlights.');if(b.annotations.bm&&(!Array.isArray(b.annotations.bm)||b.annotations.bm.some(p=>!page(p))))throw Error('Invalid bookmarks.');if(b.annotations.hl)pages(b.annotations.hl,v=>Array.isArray(v)&&v.every(r=>Array.isArray(r)&&r.length===5&&r.slice(0,4).every(n=>typeof n==='number'&&n>=0&&n<=1.001)&&colour(r[4])))}
     if(b.ink)pages(b.ink,v=>Array.isArray(v)&&v.every(s=>s&&colour(s.colour)&&typeof s.width==='number'&&s.width>0&&s.width<=5&&Array.isArray(s.points)&&s.points.length<=100000&&s.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&n>=0&&n<=1.001))));
     if(b.marks&&(!Array.isArray(b.marks)||b.marks.some(m=>!m||!page(m.chapter)||typeof m.label!=='string')))throw Error('Invalid EPUB reading marks.');
-    if((b.format==='epub'||b.format==='office')&&b.type){const t=b.type;for(const [key,min,max]of [['lineHeight',1,3.5],['margin',0,20],['measure',35,100]])if(t[key]!==undefined&&(typeof t[key]!=='number'||!Number.isFinite(t[key])||t[key]<min||t[key]>max))throw Error('Invalid typography preference.');if(typeof t!=='object'||Array.isArray(t)||t.size!==undefined&&(typeof t.size!=='number'||t.size<8||t.size>100)||t.font!==undefined&&(typeof t.font!=='string'||!/^[\w\s,'"-]{1,100}$/.test(t.font))||t.ink!==undefined&&!colour(t.ink)||t.paper!==undefined&&!colour(t.paper))throw Error('Invalid reading style.')}
+    if((b.format==='epub'||b.format==='office')&&b.type){const t=b.type;if(t.fontId!==undefined&&t.fontId!==''&&!/^[a-f0-9-]{36}$/.test(t.fontId))throw Error('Invalid custom font reference.');if(t.theme!==undefined&&!['','oled','amber'].includes(t.theme)||t.view!==undefined&&!['dual','single','scroll'].includes(t.view))throw Error('Invalid EPUB appearance.');for(const [key,min,max]of [['lineHeight',1,3.5],['margin',0,20],['measure',35,100]])if(t[key]!==undefined&&(typeof t[key]!=='number'||!Number.isFinite(t[key])||t[key]<min||t[key]>max))throw Error('Invalid typography preference.');if(typeof t!=='object'||Array.isArray(t)||t.size!==undefined&&(typeof t.size!=='number'||t.size<8||t.size>100)||t.font!==undefined&&(typeof t.font!=='string'||!/^[\w\s,'"-]{1,100}$/.test(t.font))||t.ink!==undefined&&!colour(t.ink)||t.paper!==undefined&&!colour(t.paper))throw Error('Invalid reading style.')}
   }
   function validate(m){plain(m);if(m.kind!=='goodreadence-backup'||m.schema!==1||!Array.isArray(m.books)||!Array.isArray(m.records)||m.books.length>10000||m.records.length>12000)throw Error('This is not a supported GoodReadence backup.');const ids=new Set();for(const b of m.books){if(!b||typeof b.id!=='string'||b.id.length>1000||typeof b.name!=='string'||!Number.isInteger(b.n)||b.n<1||ids.has(b.id))throw Error('Invalid or duplicate book record.');ids.add(b.id);if(b.cover&&!/^data:image\/(png|jpeg|jpg|webp);base64,[a-zA-Z0-9+/=\s]+$/.test(b.cover))throw Error('Unsupported book cover in backup.');if(b.grClock&&Object.values(b.grClock).some(v=>!Number.isSafeInteger(v)||v<0))throw Error('Invalid book revision.')}
-    const keys=new Set(),paths=new Set();for(const r of m.records){if((typeof r.key!=='string'&&typeof r.key!=='number')||keys.has(r.key))throw Error('Duplicate or invalid saved-data key.');keys.add(r.key);if(r.path){if(!/^files\/\d+\.bin$/.test(r.path)||paths.has(r.path)||!Number.isSafeInteger(r.size)||r.size<1||r.size>FILE_MAX||!/^[a-f0-9]{64}$/.test(r.sha256))throw Error('Invalid book file record.');paths.add(r.path)}else if(r.key!=='gr:brush')throw Error('Unsupported saved-data record.')}
+    const keys=new Set(),paths=new Set();for(const r of m.records){if((typeof r.key!=='string'&&typeof r.key!=='number')||keys.has(r.key))throw Error('Duplicate or invalid saved-data key.');keys.add(r.key);if(r.path){if(!/^files\/\d+\.bin$/.test(r.path)||paths.has(r.path)||!Number.isSafeInteger(r.size)||r.size<1||r.size>FILE_MAX||!/^[a-f0-9]{64}$/.test(r.sha256))throw Error('Invalid book file record.');paths.add(r.path)}else if(r.key==='gr:reading-history'){if(r.value?.schema!==1||!Array.isArray(r.value.sessions)||r.value.sessions.length>50000||r.value.sessions.some(s=>!s||typeof s.id!=='string'||typeof s.bookId!=='string'||!Number.isFinite(s.activeMs)||s.activeMs<0||s.activeMs>86400000||!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<s.start||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s.date)))throw Error('Invalid reading history.')}else if(r.key!=='gr:brush')throw Error('Unsupported saved-data record.')}
     for(const b of m.books){readingData(b);if(!m.records.some(r=>r.key===b.id&&r.path))throw Error('A book is missing its file.')}
-    if(m.records.some(r=>r.path&&!ids.has(r.key)))throw Error('An archive file has no matching book.');
+    if(m.records.some(r=>r.path&&!ids.has(r.key)&&!/^gr:font:[a-f0-9-]{36}$/.test(r.key)))throw Error('An archive file has no matching book.');
     if(!m.settings||typeof m.settings!=='object'||Array.isArray(m.settings))throw Error('Invalid settings.');for(const [k,v]of Object.entries(m.settings))if(!prefKey(k)||typeof v!=='string'||v.length>5*1024*1024||/[<>]/.test(v))throw Error('Invalid backup setting.');return m;
   }
   async function decodeArchive(blob,onProgress=()=>{}){
@@ -86,6 +87,7 @@
     }
     const metadata=entries.get('goodreadence.json');const manifest=validate(JSON.parse(await metadata.text()));
     const records=[];for(const r of manifest.records){if(r.path){const file=entries.get(r.path);if(!file||file.size!==r.size||await digest(file)!==r.sha256)throw Error('A book file is incomplete or damaged.');records.push({key:r.key,sha256:r.sha256,value:new File([file],r.name||'book.pdf',{type:r.type||'application/octet-stream',lastModified:r.lastModified||0})});const book=manifest.books.find(b=>b.id===r.key);if(book)book.grFileHash=r.sha256}else records.push({key:r.key,value:r.value});onProgress('Checked '+records.length+' of '+manifest.records.length+' saved items…')}
+    for(const record of records)if(/^gr:font:/.test(record.key)){const {validateFont}=await import('./features/font-core.mjs');validateFont(new Uint8Array(await record.value.slice(0,48).arrayBuffer()),record.value.size)}
     if(entries.size!==manifest.records.filter(r=>r.path).length+1)throw Error('The archive contains unlisted files.');return {...manifest,records};
   }
   const content=b=>JSON.stringify(Object.fromEntries(Object.entries(b).filter(([k])=>!['grClock','grFileHash','grModifiedAt','ts','lastReadAt'].includes(k))));
@@ -104,13 +106,13 @@
       if(mode!=='cloud')touchBook(b);
       if(!books.has(id))added++;books.set(id,b);records.set(id,file);
     }
-    for(const r of incoming.records)if(r.key==='gr:brush')records.set(r.key,r.value);
+    for(const r of incoming.records)if(r.key==='gr:brush'||auxiliary(r.key)){if(r.key==='gr:reading-history'){const previous=records.get(r.key)?.sessions||[],all=new Map(previous.map(s=>[s.id,s]));for(const s of r.value.sessions){const prior=all.get(s.id);if(!prior||s.activeMs>prior.activeMs)all.set(s.id,s)}if(all.size>50000)throw Error('Combined reading history exceeds 50,000 sessions. Export the histories separately before restoring.');records.set(r.key,{schema:1,sessions:[...all.values()]})}else records.set(r.key,r.value)}
     return {books:[...books.values()],records:[...records].map(([key,value])=>({key,value})),added,conflicts};
   }
   async function apply(data,{mode='keep-both',settings=true}={}){
     if(mode!=='cloud')await window.GRPortable.beforeRestore?.();
     const local=await readDB(),baseline=new Map(local.books.map(b=>[b.id,JSON.stringify(b)]));for(const b of data.books){const r=data.records.find(r=>r.key===b.id);if(r?.value instanceof Blob)b.grFileHash=r.sha256||await digest(r.value);const existing=local.books.find(x=>x.id===b.id),file=local.records.find(x=>x.key===b.id)?.value;if(existing&&file instanceof Blob)existing.grFileHash=await digest(file)}
-    const merged=merge(local,{...data,records:settings?data.records:data.records.filter(r=>r.key!=='gr:brush')},mode),estimate=await navigator.storage?.estimate?.();
+    const merged=merge(local,{...data,records:settings?data.records:data.records.filter(r=>r.key!=='gr:brush'&&!auxiliary(r.key))},mode),estimate=await navigator.storage?.estimate?.();
     await window.GRPortable.prepareRestore?.(merged,mode);
     const incomingBytes=data.records.reduce((n,r)=>n+(r.value instanceof Blob?r.value.size:0),0);
     if(estimate?.quota&&estimate.quota-estimate.usage<incomingBytes)throw Error('Not enough free browser storage to safely restore this backup.');

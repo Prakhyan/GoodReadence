@@ -1,4 +1,5 @@
 import { type LibraryState, type BookMetadata } from '../types/CloudStorageProvider.js';
+import { type ProgressChoice } from './progress.js';
 export interface CloudReference {
     account: string;
     hash: string;
@@ -32,6 +33,9 @@ export declare class LocalStore {
         oversized: number;
     }>;
     validate(state: LibraryState): void;
+    progressChoices(): Promise<ProgressChoice[]>;
+    resolveProgress(id: string, action: 'jump' | 'keep' | 'later', expectedKey?: string): Promise<BookMetadata | null | undefined>;
+    private resolveProgressNow;
     apply(remote: LibraryState, account: string, hidden: Set<string>, current: () => boolean): Promise<LibraryState>;
     storeFile(book: BookMetadata, file: Blob, expected: string, current: () => boolean): Promise<void>;
 }

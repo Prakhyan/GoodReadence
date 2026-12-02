@@ -85,9 +85,14 @@ export class BaseProvider {
         return structuredClone(cached.state); const state = validateState(JSON.parse(await (await this.readFile(file, undefined, MAX_STATE)).text())); if (file.version)
         this.states.set(file.id, { version: file.version, state: structuredClone(state) }); return state; }
     async readLibraryState() { await this.refresh(); const file = this.files.get('library-state.json'); return file ? this.readState(file) : null; }
-    async readDeviceStates() { const files = await this.refresh(); const states = []; for (const f of files)
-        if (/^device-[-\w]{1,80}\.json$/.test(f.name))
-            states.push(await this.readState(f)); return states; }
+    async readDeviceStates() { const files = await this.refresh(); const states = [], journals = files.filter(f => /^device-[-\w]{1,80}\.json$/.test(f.name)); if (journals.length > 50)
+        throw new CloudError('This cloud library has too many device histories. Export a backup before connecting more devices.', 'invalid'); let bytes = 0; for (const f of journals) {
+        const state = await this.readState(f);
+        bytes += new Blob([JSON.stringify(state)]).size;
+        if (bytes > 64 * 1024 * 1024)
+            throw new CloudError('Cloud reading data is too large to safely merge on this device. Use a ZIP backup.', 'invalid');
+        states.push(state);
+    } return states; }
     async putState(name, state) { validateState(state); const body = new Blob([JSON.stringify(state)], { type: 'application/json' }); if (body.size > MAX_STATE)
         throw new CloudError('Too much reading data for a single sync. Export a ZIP backup.', 'invalid'); const file = await this.writeFile(name, body, this.files.get(name)); this.files.set(name, file); if (file.version)
         this.states.set(file.id, { version: file.version, state: structuredClone(state) }); }

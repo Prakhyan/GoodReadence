@@ -3,7 +3,9 @@ export function stable(value) { if (Array.isArray(value))
     return '[' + value.map(stable).join(',') + ']'; if (value && typeof value === 'object')
     return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}'; return JSON.stringify(value); }
 export function metadata(book) { const b = structuredClone(book); for (const k of ['grCloud', 'demo', 'ts', 'lastReadAt', 'type'])
-    delete b[k]; return b; }
+    delete b[k]; const type = book.type; if (type && typeof type === 'object') {
+    b.type = Object.fromEntries(['size', 'font', 'ink', 'paper', 'lineHeight', 'margin', 'measure', 'view', 'theme'].filter(k => type[k] !== undefined).map(k => [k, type[k]]));
+} return b; }
 export function compareClock(a = {}, b = {}) { let greater = false, less = false; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
     greater ||= (a[k] || 0) > (b[k] || 0);
     less ||= (a[k] || 0) < (b[k] || 0);
