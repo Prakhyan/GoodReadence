@@ -2,9 +2,9 @@ const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),
 const books=JSON.parse(fs.readFileSync('public-books/catalog.json')),report=JSON.parse(fs.readFileSync('docs/cover-rights-review.json')),presentation=require('../public-cover.js');
 check(books);assert.equal(books.length,5000);let bytes=0;const records=new Map(report.records.map(r=>[r.id,r]));
 for(const b of books){
- assert(!b.coverDesignVersion,'Generated jacket design must not be published');
+ assert(!b.coverDesignVersion,'Collection artwork must remain separate from source-cover provenance');
  const markup=presentation.markup(b,{defer:true});
- if(!b.cover){assert.equal(b.coverKind,'unavailable');assert(!markup.includes('<img'));assert(!records.has(b.id));continue}
+ if(!b.cover){assert.equal(b.coverKind,'unavailable');assert(b.fallbackCover&&markup.includes('Collection artwork'));assert(!markup.includes('<noscript'));assert(!records.has(b.id));const art=fs.readFileSync(b.fallbackCover);assert.equal(crypto.createHash('sha256').update(art).digest('hex'),b.fallbackCoverSha256);assert(!/<script|<foreignObject|<image|\bon\w+\s*=|href\s*=/i.test(art.toString()));continue}
  assert(/\.jpg$/.test(b.cover),'Public covers must be actual source images');
  const data=fs.readFileSync(b.cover),hash=crypto.createHash('sha256').update(data).digest('hex'),r=records.get(b.id);bytes+=data.length;
  assert(data.length<=64*1024,'Cover exceeds the per-image budget: '+b.id);assert.equal(data[0],255);assert.equal(data[1],216);assert.equal(hash,b.coverSha256);assert(r,'Missing source review: '+b.id);

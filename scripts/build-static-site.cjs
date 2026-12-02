@@ -17,7 +17,7 @@ for(const file of runtimeFiles)fs.copyFileSync(path.join(root,file),path.join(ou
 for(const folder of ['cloud','assets','library','catalogue','vendor','ambience','textures'])fs.cpSync(path.join(root,folder),path.join(output,folder),{recursive:true});
 // Keep complete book payloads out of both the website and future installed-app bundles.
 fs.mkdirSync(path.join(output,'public-books'));
-for(const book of JSON.parse(fs.readFileSync('public-books/catalog.json'))){if(!book.cover)continue;const target=path.join(output,book.cover);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(book.cover,target)}
+for(const book of JSON.parse(fs.readFileSync('public-books/catalog.json'))){const file=book.cover||book.fallbackCover;if(!file)continue;const target=path.join(output,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(file,target)}
 for(const forbidden of ['docs','scripts','research','node_modules','server','library-data.json','catalogue-index.json','catalogue-approval.json','package.json','vercel.json'])assert(!fs.existsSync(path.join(output,forbidden)));
 const shell=JSON.parse(fs.readFileSync('audio-cache.js','utf8').match(/const SHELL=(\[[\s\S]*?\]);/)[1]);
 for(const file of shell)assert(fs.existsSync(path.join(output,file)),'Offline shell asset missing from publication: '+file);
