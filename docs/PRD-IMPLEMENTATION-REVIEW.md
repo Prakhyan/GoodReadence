@@ -1,6 +1,6 @@
 # PRD review and local implementation
 
-Reviewed 3 December 2026 against `GoodReadence_PRD.pdf` (11 pages) and the active vanilla JavaScript application. Local branch: `codex/prd-local-features`, based on main commit `daeefe596`. Nothing in this work is pushed or deployed. Public version remains 1.7.0.
+Reviewed 3 December 2026 against `GoodReadence_PRD.pdf` (11 pages) and the active vanilla JavaScript application. Local branch: `codex/prd-local-features`, based on main commit `daeefe596`. The user approved publication after the follow-up review on 3 December 2026. This feature bundle is prepared as version 1.8.0.
 
 The request authorizes auditing and implementing the missing features throughout the PRD. The document's proposed Next.js stack and initial-phase-only note were not used to replace the current application or restrict that request. Features were added to the existing reader, then checked independently. The home page, cover display, existing reader modes, library catalogue and branding are preserved.
 
@@ -77,4 +77,4 @@ Search benchmark: 5,000 sample annotations averaged approximately **8 ms** per q
 
 Start a local preview with `npm run preview`; open the printed localhost link. The current review session also uses `http://127.0.0.1:8806/index.html?library=1`. Test with disposable copies of personal books before broad rollout.
 
-All changes are committed only to the local branch. **Do not push, merge into GitHub main, or deploy to Vercel without the user's later confirmation.** The app version/release history is unchanged. The offline shell cache moves from v57 to v58 only in this local candidate; personal IndexedDB data and opt-in sound caches are preserved. Rolling back the branch removes the new controls but must not delete the extra font/history records; export a ZIP before switching versions. Older app versions cannot restore the new auxiliary records, so use this candidate or a later compatible version to restore its complete ZIP backups.
+The user subsequently approved merging the reviewed feature branch and follow-up changes to GitHub main and Vercel. Version 1.8.0 groups the feature bundle in one concise release summary. The offline shell cache moves from v57 to v59 and the catalogue cache to v4; personal IndexedDB data and opt-in sound caches are preserved. Rolling back the branch removes the new controls but must not delete the extra font/history records; export a ZIP before switching versions. Older app versions cannot restore the new auxiliary records, so use this candidate or a later compatible version to restore its complete ZIP backups.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 1.8
+
+Notes, typography and reading history.
+
+Search saved notes across your shelf, export Markdown, choose custom fonts and night themes, and save articles for offline reading.
+
+Includes: 1.8.0.
+
 ## Version 1.7
 
 Your own cloud, alongside local reading.

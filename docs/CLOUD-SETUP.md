@@ -1,6 +1,6 @@
 # Personal cloud sync — setup and architecture
 
-**Google Drive is configured for registered test users; real-account acceptance is still pending.** The Google Cloud project is `custom-curve-516116-m3` (GoodReadence), with the Drive API enabled and only `drive.file` declared. Its Web client allows `https://goodreadence.vercel.app`; local preview origins are not registered. Google Auth Platform remains in Testing. Dropbox and OneDrive client IDs remain blank. ZIP, QR and folder backups remain usable. Finish the real-account checks and Google's publishing requirements before advertising public cloud connections.
+**Google Drive is configured for registered test users; the corrected local flow reaches Google’s account chooser; granting Drive access and a real-account sync roundtrip remain pending.** The Google Cloud project is `custom-curve-516116-m3` (GoodReadence), with the Drive API enabled and only `drive.file` declared. Its Web client allows `https://goodreadence.vercel.app`; the approved local preview origins http://127.0.0.1:8806 and http://localhost:8806 were registered on 3 December 2026. Google Auth Platform remains in Testing. Dropbox and OneDrive client IDs remain blank. ZIP, QR and folder backups remain usable. Finish the real-account checks and Google's publishing requirements before advertising public cloud connections.
 
 Only public app/client IDs belong in `cloud-config.json`. Never add secrets, tokens or passwords. Private sync calls go directly from the browser to the selected provider; they never use GoodReadence's public-catalogue APIs. No private-file server or database is required.
 
@@ -9,7 +9,7 @@ Only public app/client IDs belong in `cloud-config.json`. Never add secrets, tok
 1. Create/select a project in [Google Cloud Console](https://console.cloud.google.com/). Enable **Google Drive API**.
 2. Configure Google Auth Platform: GoodReadence name, support email, website and privacy page. Use External audience and registered test users while in Testing.
 3. Add **`https://www.googleapis.com/auth/drive.file`**. Do not request full Drive access.
-4. Create an OAuth **Web application** client. Authorized JavaScript origin: **`https://goodreadence.vercel.app`**. Local origin: **`http://127.0.0.1:8799`**, or your actual preview port. Origins have no path or trailing slash.
+4. Create an OAuth **Web application** client. Authorized JavaScript origin: **`https://goodreadence.vercel.app`**. Local origin: **`http://127.0.0.1:8806`**, or your actual preview port. Origins have no path or trailing slash.
 5. Put the ID ending `.apps.googleusercontent.com` in `googleClientId`. Test, then complete the console's publishing/domain/consent requirements for your production audience.
 
 Google's scope covers app-created or explicitly opened files: **it is not a provider-enforced folder-only sandbox**. This implementation creates **GoodReadence_Library**, marks it with an app property and only discovers files inside its own marked folders. It uses no Picker. Duplicate folders created by simultaneous first connections are discovered and merged; renaming a marked folder does not lose it.
