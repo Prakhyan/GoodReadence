@@ -4,6 +4,7 @@
  if(/^\/library(?:\.html)?\/?$/.test(location.pathname))document.documentElement.classList.add('catalogue-opening');
  // An installed-app launch starts a fresh visit, even when storage was restored.
  if(new URLSearchParams(location.search).get('launch')==='1')try{sessionStorage.removeItem('gr:catalogueSessionSeed');const url=new URL(location.href);url.searchParams.delete('launch');history.replaceState(null,'',url)}catch{}
+ if(new URLSearchParams(location.search).get('home')==='1'){try{localStorage.removeItem('gr:introSeen')}catch{}const url=new URL(location.href);url.searchParams.delete('home');history.replaceState(null,'',url)}
  const system=matchMedia('(prefers-color-scheme: dark)');
  const read=()=>{try{return localStorage.getItem('gr:appearance')}catch{return null}};
  const valid=value=>['light','dark'].includes(value)?value:'system';
@@ -15,7 +16,7 @@
   const button=document.querySelector('#appearanceToggle');if(button){button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(dark?sun:moon)+'</svg>';button.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');button.title=button.getAttribute('aria-label');button.setAttribute('aria-pressed',String(dark))}
   document.dispatchEvent(new CustomEvent('gr:appearance',{detail:{preference,appearance}}));
  }
- function set(value,save=false){preference=valid(value);if(save)try{if(preference==='system')localStorage.removeItem('gr:appearance');else localStorage.setItem('gr:appearance',preference)}catch{}paint()}
- function bind(){const button=document.querySelector('#appearanceToggle');if(button)button.onclick=()=>set(document.documentElement.dataset.appearance==='dark'?'light':'dark',true);paint()}
+ function set(value,save=false){preference=valid(value);if(save)try{if(preference==='system')localStorage.removeItem('gr:appearance');else localStorage.setItem('gr:appearance',preference)}catch{}const previous=document.documentElement.dataset.appearance;paint();if(save&&previous!==document.documentElement.dataset.appearance&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('.appearance-wash')?.remove();const wash=document.createElement('div');wash.className='appearance-wash';wash.setAttribute('aria-hidden','true');wash.style.background=document.documentElement.dataset.appearance==='dark'?'#d8c5ff':'#fff5db';document.body.append(wash);const motion=wash.animate([{opacity:.13},{opacity:0}],{duration:280,easing:'ease-out'});motion.onfinish=()=>wash.remove()}}
+ function bind(){document.querySelector('#intro a[href="#about"]')?.addEventListener('click',event=>{event.preventDefault();document.querySelector('#about')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});history.replaceState(null,'','#about')});const button=document.querySelector('#appearanceToggle');if(button)button.onclick=()=>set(document.documentElement.dataset.appearance==='dark'?'light':'dark',true);paint()}
  window.GRAppearance={set,bind,preference:()=>preference};paint();document.addEventListener('DOMContentLoaded',bind);system.addEventListener('change',()=>{if(preference==='system')paint()});addEventListener('pageshow',()=>set(read()));addEventListener('storage',event=>{if(event.key==='gr:appearance'||event.key===null)set(read())});
 })();

@@ -45,3 +45,19 @@ main.info-page{background:transparent}
 #bar button,#dr button,#pp button,#sp button{transition-property:transform!important}
 /* Primary actions use a paired foreground/background in each appearance. */
 :is(button,a).page-cta,button.portable-primary,#portableDialog .portable-primary,.offline-primary{background:var(--accent)!important;color:var(--paper)!important}
+/* Shared navigation keeps the landing page's rounded, quiet controls. */
+.info-nav .info-links{gap:8px!important}
+.info-nav .info-links>a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule)!important;border-radius:13px!important;padding:10px 13px!important;min-height:40px;box-sizing:border-box;background:var(--surface-raised)!important;color:var(--accent)!important;text-decoration:none;box-shadow:none!important}
+.info-nav .info-links>a:hover,.info-nav .info-links>a[aria-current=page]{border-color:var(--accent)!important;background:var(--surface)!important}
+html{scroll-behavior:smooth}
+.appearance-wash{position:fixed;inset:0;z-index:2147483646;pointer-events:none;contain:strict}
+#bh.tools-active{opacity:1}
+@media(hover:hover) and (pointer:fine){
+ #stage{scrollbar-color:transparent transparent;scrollbar-width:thin}
+ #stage.scroll-edge{scrollbar-color:var(--quiet,#827989) transparent}
+ #stage::-webkit-scrollbar{width:9px;height:9px;background:transparent}
+ #stage::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+ #stage.scroll-edge::-webkit-scrollbar-thumb{background:var(--quiet,#827989)}
+}
+@media(max-width:540px){.info-nav .info-links{gap:5px!important}.info-nav .info-links>a{padding:9px 8px!important;font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.appearance-wash{display:none}}
