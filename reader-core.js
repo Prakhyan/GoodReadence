@@ -11,7 +11,7 @@ function resetReader(){
   window.pendingTurn=0;
   window.readerReset?.();
   bookSession++;ver++;tk++;busy=false;anim=false;cache.clear();LK.clear();
-  sh.hidden=true;sh.textContent='';strips=[];shades=[];turnShadow?.remove();turnShadow=null;book.classList.remove('turn');
+  sh.hidden=true;sh.textContent='';sh.style.removeProperty('z-index');strips=[];shades=[];turnShadow?.remove();turnShadow=null;book.classList.remove('turn');window.updateFoldedBook?.(0);
   Ls.querySelector('.sd').style.opacity=Rs.querySelector('.sd').style.opacity=0;
   if(io)io.disconnect();vis.clear();releasePdf(pdf);pdf=null;
 }
@@ -84,8 +84,8 @@ function fit(){
     if(single===undefined){single=sg;s=Math.min(single?pp:Math.ceil(pp/2),maxs())}
     else{const p=single?s:Math.min(2*s,n-1);single=sg;s=single?p:Math.ceil(p/2)}
   }
-  baseW=Math.min(single?vw:vw/2,vh*ratio);
-  if(single&&matchMedia('(max-width:600px)').matches)baseW=vw;
+  baseW=Math.min(single?vw-24:vw/2,vh*ratio);
+  if(single&&matchMedia('(max-width:600px)').matches)baseW=vw-24;
   layout();
 }
 function layout(){
@@ -167,7 +167,10 @@ function buildSheet(front,back){
 }
 function pose(progress){
   const lift=Math.sin(Math.PI*progress),count=strips.length;let previous=0,x=0,z=0,min=0,max=0;
-  const angleAt=position=>-180*progress+42*lift*(2*position-1);
+  // A dual spread lands on its left half. A folded-back single page continues
+  // around the binding and is physically occluded by the new page at the back.
+  const angleAt=position=>-(single?360:180)*progress+42*lift*(2*position-1);
+  if(single)sh.style.zIndex=progress>.5?'2':'6';
   const shadeAt=position=>.22*lift*(1-Math.abs(Math.cos(angleAt(position)*Math.PI/180)));
   strips.forEach((hinge,i)=>{
     const angle=angleAt((i+.5)/count),radians=angle*Math.PI/180;
@@ -181,9 +184,9 @@ function pose(progress){
   });
   // Keep the shadow texture at a fixed size: transforms and opacity share the
   // sheet's frame clock without resizing a blurred layer on every frame.
-  if(turnShadow){turnShadow.style.transform='translate3d('+min+'px,0,0) scaleX('+Math.max(.015,(max-min)/W)+')';turnShadow.style.opacity=(.12*lift).toFixed(3)}
+  if(turnShadow){turnShadow.style.transform='translate3d('+min+'px,0,0) scaleX('+Math.max(.015,(max-min)/W)+')';turnShadow.style.opacity=(.12*(single?Math.max(0,Math.sin(2*Math.PI*progress)):lift)).toFixed(3)}
 }
-function turnDuration(){return matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(PT[pt].d,(lowMemory||matchMedia('(pointer:coarse)').matches)?420:700)}
+function turnDuration(){return matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(PT[pt].d,(lowMemory||matchMedia('(pointer:coarse)').matches)?(single?560:420):(single?820:700))}
 function run(d){
   return new Promise(res=>{
     let t0;const D=turnDuration(),session=bookSession;
@@ -192,7 +195,7 @@ function run(d){
       if(session!==bookSession){res();return}
       if(t0===undefined)t0=now;
       const u=Math.min(1,(now-t0)/D),v=Math.pow(u,.85),e=v*v*v*(v*(v*6-15)+10);
-      pose(d>0?e:1-e);const offset=shiftOffset(s)+(shiftOffset(s+d)-shiftOffset(s))*e;book.style.transform=offset?'translateX('+offset+'px)':'';
+      pose(d>0?e:1-e);if(single)window.updateFoldedBook?.(s+d*e);const offset=shiftOffset(s)+(shiftOffset(s+d)-shiftOffset(s))*e;book.style.transform=offset?'translateX('+offset+'px)':'';
       if(u<1)requestAnimationFrame(f);else{anim=false;res()}
     };
     requestAnimationFrame(f);
@@ -217,7 +220,7 @@ async function turn(d){
   await run(d);
   if(session!==bookSession)return;
   fill(Ls,l1<0?null:fL,l1);fill(Rs,r1>=n?null:fR,r1);book.classList.remove('turn');
-  sh.hidden=true;sh.textContent='';strips=[];shades=[];turnShadow?.remove();turnShadow=null;
+  sh.hidden=true;sh.textContent='';sh.style.removeProperty('z-index');strips=[];shades=[];turnShadow?.remove();turnShadow=null;
   Ls.querySelector('.sd').style.opacity=Rs.querySelector('.sd').style.opacity=0;
   s=s2;busy=false;if(d>0)addPages(single?1:2);ui();if(resizePending){resizePending=false;fit()}else preload(d);if(window.pendingTurn){const direction=Math.sign(window.pendingTurn);window.pendingTurn-=direction;turn(direction)}
 }

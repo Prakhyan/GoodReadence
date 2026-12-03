@@ -11,12 +11,21 @@
   addEventListener('storage',event=>{if(event.key==='gr:bookCover')applyCover(event.newValue)});
   for(const side of ['left','right']){const cover=document.createElement('div');cover.className='hardcover hardcover-'+side;cover.setAttribute('aria-hidden','true');book.prepend(cover)}
   for(const name of ['book-ground-shadow','book-spine']){const layer=document.createElement('div');layer.className=name;layer.setAttribute('aria-hidden','true');book.prepend(layer)}
+  for(const name of ['folded-back-block','folded-stack']){const layer=document.createElement('div');layer.className=name;layer.setAttribute('aria-hidden','true');book.prepend(layer)}
+  window.updateFoldedBook=page=>{
+    const read=Math.max(0,Math.min(Math.max(0,n-1),page)),fraction=n>1?read/(n-1):0;
+    // Fixed-size layers scale on the compositor; no new document pages or
+    // per-frame layout are needed to show paper accumulating behind the spine.
+    book.style.setProperty('--fold-scale',read>0?(.16+.84*Math.sqrt(fraction)).toFixed(4):'0');
+    book.dataset.foldedPages=String(Math.floor(read));
+  };
   const decorate=window.decorateBook;window.decorateBook=()=>{
     decorate?.();if(!pdf)return;const page=Math.max(0,Math.min(n-1,cp())),depth=Math.min(matchMedia('(max-width:700px)').matches?7:12,3+Math.log10(Math.max(2,n))*3),progress=n>1?page/(n-1):1;
     book.style.setProperty('--left-stack',(progress*depth).toFixed(2)+'px');
     book.style.setProperty('--right-stack',((1-progress)*depth).toFixed(2)+'px');
     book.style.setProperty('--cover-depth',Math.max(progress*depth,(1-progress)*depth).toFixed(2)+'px');
     book.dataset.atStart=String(page===0);book.dataset.finished=String(page===n-1);
+    window.updateFoldedBook(page);
   };
   // Book brightness is a rendering control, not a change to the device's display setting.
   const oldBrightness=document.querySelector('#br'),brightnessRow=oldBrightness.closest('.row');brightnessRow.firstElementChild.textContent='Book brightness';

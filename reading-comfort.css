@@ -93,3 +93,11 @@ html[data-appearance=dark] .gr-dialog{--surface:#19151f;--surface-raised:#261f30
 #book{filter:none!important;transition:none!important}#book.turn{transition:none!important}#book .pg,#book .hardcover,#book .book-spine{filter:brightness(var(--book-brightness,100%))}#book .curl-face{filter:none}#book .sd{opacity:0!important}#book .pg::before,#book.turn .pg::before{opacity:.55}#book .book-spine,#book.turn .book-spine{opacity:.6}#book .turn-cast-shadow{position:absolute;left:var(--w);top:0;width:var(--w);height:var(--h);z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,#24170d66 18%,#24170d88 60%,transparent);filter:none;opacity:0;transform-origin:left center;will-change:transform,opacity;transition:none!important}#book.one .turn-cast-shadow{left:0}
 #readingView,#readingDesk{text-align:center;text-align-last:center;padding-left:14px!important;padding-right:14px!important}#readingView option,#readingDesk option{text-align:center}
 #readingDesk{min-width:112px}#readingView{min-width:84px}
+/* A single page is a paperback folded back on itself, with read leaves under it. */
+.folded-stack,.folded-back-block{display:none;pointer-events:none}
+#book.one{--fold-max:24px}
+#book.one .folded-back-block{display:block;position:absolute;top:2px;bottom:-3px;left:-3px;right:0;z-index:1;opacity:var(--fold-scale,0);border-radius:5px 3px 4px 7px;background:repeating-linear-gradient(0deg,#70614b55 0 .5px,var(--paper) .5px 1.8px);box-shadow:0 2px 2px #21180d24;filter:brightness(var(--book-brightness,100%))}
+#book.one .folded-stack{display:block;position:absolute;top:0;bottom:-3px;left:calc(3px - var(--fold-max));width:var(--fold-max);z-index:4;transform-origin:right center;transform:scaleX(var(--fold-scale,0));border-radius:85% 25% 25% 85% / 7% 2% 2% 7%;background:linear-gradient(90deg,#35291b55,transparent 30%,#fff7 60%,#392b1e38),repeating-linear-gradient(90deg,#73624e77 0 .6px,var(--paper) .6px 2px);box-shadow:-1px 1px 2px #1d150b40,2px 0 3px #1d150b28;filter:brightness(var(--book-brightness,100%))}
+#book.one .folded-stack::before{content:'';position:absolute;inset:1px auto 0 0;width:2px;border-radius:inherit;background:var(--cover-colour,#27242d);box-shadow:1px 0 1px #fff4}
+html[data-book-cover=none] #book.one .folded-stack::before{display:none}
+@media(max-width:700px){#book.one{--fold-max:20px}}
