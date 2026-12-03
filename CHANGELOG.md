@@ -6,7 +6,7 @@ Notes, typography and reading history.
 
 Search saved notes across your shelf, export Markdown, choose custom fonts and night themes, and save articles for offline reading.
 
-Includes: 1.8.0, 1.8.1, 1.8.2, 1.8.3, 1.8.4.
+Includes: 1.8.0, 1.8.1, 1.8.2, 1.8.3, 1.8.4, 1.8.5.
 
 ## Version 1.7
 
