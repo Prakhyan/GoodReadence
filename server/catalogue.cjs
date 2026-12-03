@@ -8,7 +8,7 @@ function createCatalogue(data){
     let matches=entries.filter(b=>(!genre||b.genre===genre)&&words.every(w=>b.search.includes(w)));
     if(seed&&!words.length&&!genre){let state=2166136261;for(const char of seed)state=Math.imul(state^char.charCodeAt(0),16777619);matches=matches.slice();for(let i=matches.length-1;i>0;i--){state^=state<<13;state^=state>>>17;state^=state<<5;const j=(state>>>0)%(i+1);[matches[i],matches[j]]=[matches[j],matches[i]]}}
     // Keep the session shuffle within cover groups, with genuine covers leading the catalogue.
-    const rank=require('../public-cover.js').priority;
+    const rank=require('../app/scripts/public-cover.js').priority;
     matches=matches.slice().sort((a,b)=>rank(a)-rank(b));
     const pages=Math.max(1,Math.ceil(matches.length/SIZE));let page=Math.min(pages,Math.max(1,Math.floor(Number(params.get('page')))||1));
     const requested=Number(params.get('book'));if(requested&&!text&&!genre){const position=matches.findIndex(b=>b.id===requested);if(position>=0)page=Math.floor(position/SIZE)+1}

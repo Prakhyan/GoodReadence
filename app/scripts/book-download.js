@@ -29,7 +29,7 @@
     }
     if(format!=='pdf')throw Error('Choose EPUB or PDF.');progress('Preparing the PDF reading copy…',45);
     return new Promise((resolve,reject)=>{
-      const worker=new Worker('/book-pdf-worker.js');
+      const worker=new Worker('/app/scripts/book-pdf-worker.js');
       const cleanup=()=>{signal.removeEventListener('abort',abort);worker.terminate()};
       const abort=()=>{cleanup();reject(new DOMException('Adding cancelled.','AbortError'))};
       signal.addEventListener('abort',abort,{once:true});if(signal.aborted){abort();return}

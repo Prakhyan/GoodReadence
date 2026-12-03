@@ -71,8 +71,8 @@ src/cloud/
   components/CloudSyncSettings.ts
   index.ts
 cloud/                     compiled ES modules, committed
-cloud-sync.js              bridge into the existing vanilla reader
-cloud-sync.css             scoped native controls
+app/scripts/cloud-sync.js              bridge into the existing vanilla reader
+app/styles/cloud-sync.css             scoped native controls
 cloud-config.json          public app/client IDs only
 tsconfig.cloud.json        strict compiler settings
 ```

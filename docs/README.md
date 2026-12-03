@@ -1,4 +1,8 @@
-# Project guides
+# GoodReadence guides
+
+- [Getting started](GETTING-STARTED.md): run the app and understand local versus live reading data.
+- [Project map](PROJECT-MAP.md): where app files and private local material belong.
+- [Feature review](PRD-IMPLEMENTATION-REVIEW.md): verified features and remaining integration checks.
 
 - [Reading interface and storage](EDITORIAL-AND-STORAGE.md): EPUB/PDF choices, local backups, storage limits and verification.
 - [Search and sharing](DISCOVERABILITY.md): static pages, metadata, sitemap and Search Console.

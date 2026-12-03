@@ -1,0 +1,16 @@
+name: Suggest an improvement
+description: Tell us what would make reading better.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the reading problem and how you handle it now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: A short example is useful. Keep private book content out of the report.

@@ -1,0 +1,31 @@
+name: Report a problem
+description: Help us reproduce a reading or interface problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use a harmless sample. Do not upload private books, notes, backups or sign-in tokens. For security issues, see SECURITY.md."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected and the steps that led to the problem.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Android phone, Brave; or Windows laptop, Edge
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Find the version in Help & FAQ.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional screenshot or sample
+      description: Remove any personal content before sharing.

@@ -32,6 +32,206 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/appearance.js",
+      "destination": "/app/scripts/appearance.js"
+    },
+    {
+      "source": "/book-archive.js",
+      "destination": "/app/scripts/book-archive.js"
+    },
+    {
+      "source": "/book-cover.js",
+      "destination": "/app/scripts/book-cover.js"
+    },
+    {
+      "source": "/book-download.js",
+      "destination": "/app/scripts/book-download.js"
+    },
+    {
+      "source": "/book-pdf-worker.js",
+      "destination": "/app/scripts/book-pdf-worker.js"
+    },
+    {
+      "source": "/cloud-callback.js",
+      "destination": "/app/scripts/cloud-callback.js"
+    },
+    {
+      "source": "/cloud-sync.css",
+      "destination": "/app/styles/cloud-sync.css"
+    },
+    {
+      "source": "/cloud-sync.js",
+      "destination": "/app/scripts/cloud-sync.js"
+    },
+    {
+      "source": "/device-transfer.js",
+      "destination": "/app/scripts/device-transfer.js"
+    },
+    {
+      "source": "/discovery-pages.css",
+      "destination": "/app/styles/discovery-pages.css"
+    },
+    {
+      "source": "/discovery.css",
+      "destination": "/app/styles/discovery.css"
+    },
+    {
+      "source": "/document-tasks.js",
+      "destination": "/app/scripts/document-tasks.js"
+    },
+    {
+      "source": "/document-worker.js",
+      "destination": "/app/scripts/document-worker.js"
+    },
+    {
+      "source": "/editorial.css",
+      "destination": "/app/styles/editorial.css"
+    },
+    {
+      "source": "/editorial.js",
+      "destination": "/app/scripts/editorial.js"
+    },
+    {
+      "source": "/freehand.js",
+      "destination": "/app/scripts/freehand.js"
+    },
+    {
+      "source": "/import-feedback.js",
+      "destination": "/app/scripts/import-feedback.js"
+    },
+    {
+      "source": "/library-sync.js",
+      "destination": "/app/scripts/library-sync.js"
+    },
+    {
+      "source": "/library.css",
+      "destination": "/app/styles/library.css"
+    },
+    {
+      "source": "/library.js",
+      "destination": "/app/scripts/library.js"
+    },
+    {
+      "source": "/mobile-ux.css",
+      "destination": "/app/styles/mobile-ux.css"
+    },
+    {
+      "source": "/offline-install.css",
+      "destination": "/app/styles/offline-install.css"
+    },
+    {
+      "source": "/offline-install.js",
+      "destination": "/app/scripts/offline-install.js"
+    },
+    {
+      "source": "/pdf-engine.js",
+      "destination": "/app/scripts/pdf-engine.js"
+    },
+    {
+      "source": "/portability-ui.js",
+      "destination": "/app/scripts/portability-ui.js"
+    },
+    {
+      "source": "/portability.css",
+      "destination": "/app/styles/portability.css"
+    },
+    {
+      "source": "/portable-data.js",
+      "destination": "/app/scripts/portable-data.js"
+    },
+    {
+      "source": "/premium-upgrade.css",
+      "destination": "/app/styles/premium-upgrade.css"
+    },
+    {
+      "source": "/premium-upgrade.js",
+      "destination": "/app/scripts/premium-upgrade.js"
+    },
+    {
+      "source": "/premium.css",
+      "destination": "/app/styles/premium.css"
+    },
+    {
+      "source": "/product-facts.js",
+      "destination": "/app/scripts/product-facts.js"
+    },
+    {
+      "source": "/public-cover.js",
+      "destination": "/app/scripts/public-cover.js"
+    },
+    {
+      "source": "/reader-addons.js",
+      "destination": "/app/scripts/reader-addons.js"
+    },
+    {
+      "source": "/reader-core.js",
+      "destination": "/app/scripts/reader-core.js"
+    },
+    {
+      "source": "/reader-epub.js",
+      "destination": "/app/scripts/reader-epub.js"
+    },
+    {
+      "source": "/reader-polish.css",
+      "destination": "/app/styles/reader-polish.css"
+    },
+    {
+      "source": "/reader-polish.js",
+      "destination": "/app/scripts/reader-polish.js"
+    },
+    {
+      "source": "/reader-refinements.css",
+      "destination": "/app/styles/reader-refinements.css"
+    },
+    {
+      "source": "/reader-refinements.js",
+      "destination": "/app/scripts/reader-refinements.js"
+    },
+    {
+      "source": "/reading-comfort.css",
+      "destination": "/app/styles/reading-comfort.css"
+    },
+    {
+      "source": "/reading-comfort.js",
+      "destination": "/app/scripts/reading-comfort.js"
+    },
+    {
+      "source": "/restored-landing.css",
+      "destination": "/app/styles/restored-landing.css"
+    },
+    {
+      "source": "/site.css",
+      "destination": "/app/styles/site.css"
+    },
+    {
+      "source": "/storage-care.js",
+      "destination": "/app/scripts/storage-care.js"
+    },
+    {
+      "source": "/support-pages.css",
+      "destination": "/app/styles/support-pages.css"
+    },
+    {
+      "source": "/support-pages.js",
+      "destination": "/app/scripts/support-pages.js"
+    },
+    {
+      "source": "/update-manager.js",
+      "destination": "/app/scripts/update-manager.js"
+    },
+    {
+      "source": "/updates.css",
+      "destination": "/app/styles/updates.css"
+    },
+    {
+      "source": "/workspace-tools.css",
+      "destination": "/app/styles/workspace-tools.css"
+    },
+    {
+      "source": "/workspace-tools.js",
+      "destination": "/app/scripts/workspace-tools.js"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },

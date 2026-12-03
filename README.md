@@ -1,79 +1,83 @@
-<p align="center"><img src="brand-mark.svg" width="76" alt="GoodReadence"></p>
-
+<p align="center"><img src="brand-mark.svg" width="88" alt="GoodReadence"></p>
 <h1 align="center">GoodReadence</h1>
-<p align="center">Good riddance to bad reads.</p>
-<p align="center"><a href="https://goodreadence.vercel.app/">Open the reading room</a> · <a href="https://goodreadence.vercel.app/library">Explore the public library</a> · <a href="https://goodreadence.vercel.app/help">Help & FAQ</a></p>
+<p align="center"><strong>Good riddance to bad reads.</strong></p>
+<p align="center"><a href="https://goodreadence.vercel.app/">Open the app</a> · <a href="https://goodreadence.vercel.app/library.html">Browse 5,000 classics</a> · <a href="https://goodreadence.vercel.app/faq.html">Help & FAQ</a></p>
 
-A free, local-first reader from **Casid Studio**. Open PDF and EPUB files, or choose from **5,000 complete classics**. Books, notes and reading positions are saved in the current browser.
+A good reader should make you want to stay with a book. **GoodReadence is a free, private reading room for PDFs and EPUBs**, built around crisp pages, tactile page turns and a shelf that remembers where you left off. Bring a book of your own, or find one in the public library. No GoodReadence account is needed.
 
-## The reading room
+![A public-domain classic open in GoodReadence](docs/images/reading-room.png)
 
-- Crisp PDF pages with Dual, single-page and scrolling views.
-- EPUB typography controls, ten hardcover colours, reading themes and ambient sound.
-- Highlights, freehand marks, notes, bookmarks, reading goals and statistics.
-- An on-demand public library with original EPUBs, optional PDF preparation, covers and edition credits.
-- ZIP backup and restore, annotation exports and direct device transfer.
-- Framework-free TypeScript cloud adapters for Google Drive, Dropbox and personal OneDrive, with lazy book downloads. Provider registration is required before sign-in is available.
-- A sample chapter in the three-bar menu and optional automatic backups to a local folder in supported browsers.
-- Optional installation and offline access to books already saved on the device.
-- Compact ambience on demand, with individual offline downloads only when requested.
+<details><summary>A look at the reading room</summary>
 
-Books and reading data stay in the current browser by default. Clearing browser storage can remove them: keep a backup outside the browser. Personal-cloud connection code is included, but public sign-in requires provider registrations; see [cloud setup](docs/CLOUD-SETUP.md). Online lookup and public-library downloads use the network when requested.
+![GoodReadence’s home page](docs/images/home.png)
 
-## Try it
+</details>
 
-Visit the [live app](https://goodreadence.vercel.app/), choose **Enter your library**, then **Public library** or **Add books**. The three-bar menu also has a sample EPUB chapter. No account is required. Start with [Help & FAQ](https://goodreadence.vercel.app/help) for installation, supported imports and backups.
+## Built around the book
 
-Explore [Pride and Prejudice](https://goodreadence.vercel.app/library/pride-and-prejudice), [Dracula](https://goodreadence.vercel.app/library/dracula) or [The Adventures of Sherlock Holmes](https://goodreadence.vercel.app/library/adventures-of-sherlock-holmes). Each book has a complete edition, author details and a direct reading link.
+PDFs keep their original layout. Read two pages together, fold a single page back behind the book, or scroll. The spine, paper edges and remaining page stack follow your progress. Choose a hardcover colour and desk that suit your reading space.
 
-## Run locally
+EPUBs give you control of font, size, spacing and margins, including fonts you import yourself. Light, dark and dedicated night reading themes let you settle in on a phone, tablet or larger screen.
 
-Install Node.js, open a terminal in this folder and run:
-
-```sh
-npm run preview
-```
-
-Open **http://127.0.0.1:8799**. Use this local server rather than opening HTML files directly: workers, modules and browser storage require a proper web origin. The client uses bundled dependencies; a restricted Vercel function relays approved public-book downloads without storing them. Run `npm run build:static` to regenerate crawlable catalogue and book pages; Vercel runs this dependency-free generation when publishing.
-
-## Repository map
-
-| Location | Purpose |
+| When you want to… | GoodReadence gives you… |
 | --- | --- |
-| `index.html`, `reader-*.js`, related styles | Home, personal shelf and PDF reading room |
-| `reader-epub.js`, `reading-comfort.*` | EPUB reading and reading comfort tools |
-| `library.*`, `library-data.json` | Paginated public-library interface and generated metadata |
-| `public-books/` | Source catalogue, display covers and private/local full-book test fixtures; only covers are published |
-| `portable-data.js`, `portability-*`, `device-transfer.js`, `cloud-*` | Backups, exports, transfers and optional personal-cloud integrations |
-| `vendor/`, `ambience/`, `textures/` | Locally served engines, recordings and visual assets |
-| `scripts/` | Current preview, verification and library maintenance tools |
-| `docs/` | Current project guides and rights/dependency records |
-| `docs/archive/`, `scripts/archive/` | Historical plans and one-time import tools |
+| Find something to read | **5,000 complete classics**, searchable by title, author and genre, with covers, descriptions, author information and available reader ratings. |
+| Keep a passage | Highlights, freehand marks, bookmarks and margin notes, with search across saved notes and Markdown or text exports. |
+| Read without distractions | A quiet toolbar, optional ambience, device read aloud and flexible reading views. |
+| Build a reading habit | Daily goals, active reading time, history and progress charts. |
+| Put documents together | PDF merging, image-to-PDF arrangement and PDF page extraction through **Combine files**. |
+| Keep your shelf safe | ZIP backup and restore, QR device transfer and local-folder backups in compatible browsers. |
+| Take it offline | Saved books and the cached interface work offline. Installation is optional; sounds are downloaded individually when requested. |
 
-Local research, generated print intermediates, personal backups and retired prototypes are ignored by Git. Documentation and automation are excluded from the deployed site.
+Public books are fetched **when you add them**, as EPUB or an optional PDF reading copy prepared on your device. Thousands of full books are not bundled into the app download. Catalogue results are paginated and covers load near the viewport.
 
-## Checks and maintenance
+## Start reading
+
+1. [Open GoodReadence](https://goodreadence.vercel.app/) and enter your library.
+2. Choose **Add books** for a PDF or EPUB, or **Public library** to find a classic. The menu also has a sample chapter.
+3. Open a book. Your place, notes and marks are saved in this browser.
+
+PDF and EPUB are the main formats. JPG/PNG images can be made into a PDF. DOCX and PPTX import is **experimental and text-only**; export to PDF first when layout matters.
+
+## Private by default
+
+Personal books are parsed in your browser and saved on your device. Basic reading needs no account. Catalogue searches, new public books and online lookups need a connection. Read aloud depends on the voices available on the device.
+
+Browser storage can be cleared or removed by the device: keep a ZIP backup outside the browser. Optional personal-cloud connections use your own drive while the app is open and signed in. Google Drive is configured for the live app; Dropbox and OneDrive require app registrations. See [cloud setup and permissions](docs/CLOUD-SETUP.md).
+
+## Run and explore the project
+
+Open **[START HERE.html](START%20HERE.html)** in the local folder for a beginner-friendly guide, or see [Getting started](docs/GETTING-STARTED.md).
 
 ```sh
 npm ci
-npm run check:vendor
-npm run audit:security
+npm run preview
 ```
 
-Browser checks use Playwright. Install a browser with `npx playwright install chromium`; on Windows the checks can use installed Edge. Run the preview server, then `npm run test:library`. `PLAYWRIGHT_MODULE` and `BROWSER_CHANNEL` allow an existing test installation/browser to be used.
+Open **http://127.0.0.1:8799**. Use the preview server rather than opening index.html directly so modules, workers and browser storage have a proper web address.
 
-See the [documentation index](docs/README.md), [library maintenance and rights policy](docs/PUBLIC-LIBRARY.md), [security review](docs/SECURITY-REVIEW.md) and [contributing guide](CONTRIBUTING.md). Release notes are organized by version on the [Updates page](https://goodreadence.vercel.app/updates.html).
+| Folder | Contents |
+| --- | --- |
+| app/scripts/, app/styles/ | Browser app code and styles |
+| features/ | Notes search, fonts, history and focused reading tools |
+| src/cloud/, cloud/ | TypeScript cloud source and compiled browser modules |
+| public-books/, server/ | Reviewed catalogue sources and server-side search data |
+| library/, catalogue/ | Generated, crawlable book and catalogue pages |
+| assets/, textures/, ambience/, vendor/ | Artwork, recordings and locally served engines |
+| scripts/, docs/ | Build tools, checks and project guides |
+
+Public entry pages and configuration stay in the root. Personal material, research, backups and retired prototypes stay out of Git. The website build publishes an explicit list of app assets.
+
+Run `npm run build:static` to regenerate the publication in dist/. Main is connected to the live Vercel project.
+
+- [Project map](docs/PROJECT-MAP.md) and [documentation index](docs/README.md)
+- [Contributing and verification](CONTRIBUTING.md)
+- [Catalogue maintenance and rights screening](docs/PUBLIC-LIBRARY.md)
+- [Security](SECURITY.md) and [dependency credits](docs/DEPENDENCIES-AND-LICENSES.md)
+- [Version history](CHANGELOG.md)
 
 ## Credits and rights
 
-Book texts, source covers, biographies and bundled libraries have their own attribution and licensing terms. See each book’s **More Info**, its retained source licence and [dependency credits](docs/DEPENDENCIES-AND-LICENSES.md). The book screening record is available [here](docs/library-rights-review.json). This repository does not grant a blanket licence over third-party material or the application code.
+GoodReadence is a product of **Casid Studio**. Books, source covers and bundled libraries retain their own licences and credits. See each book’s **More Info**, its source edition and the [rights records](docs/library-rights-review.json). Catalogue screening is not a blanket worldwide copyright guarantee. This repository does not grant a blanket licence to application code or third-party material.
 
-© 2026 Casid Studio · GoodReadence.
-
-### On-demand public books
-
-The public catalogue keeps metadata and covers in the app. Full source books are retrieved only after Add to my library, as EPUB by default or an optional searchable PDF prepared on the reader’s device. Saved books work offline. No complete public-book PDFs or EPUBs are included in the published dist folder. Local/Git source editions remain available for research and deterministic checks. A restricted streaming endpoint handles sources without browser download access; it stores no files but still consumes hosting bandwidth. See [the maintenance guide](docs/PUBLIC-LIBRARY.md) for source approval and validation.
-
-### Paged public catalogue
-
-The website embeds the first 12 listings, then uses /api/catalogue for server search, genres and page changes. Detailed metadata is fetched per book, and covers load near the viewport. The full catalogue index stays server-side. Saved books still work offline; global public-catalogue searches need a connection. Edition-review fingerprints block unreviewed additions or changed source editions. Run npm run audit:editions with the Python/lxml source-review tools before sealing changed editions.
+© 2026 Casid Studio · GoodReadence

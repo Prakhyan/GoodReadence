@@ -24,7 +24,7 @@ References: [Brave installation help](https://support.brave.app/hc/en-us/article
 
 ## Verification
 
-`scripts/check-cover-release.cjs` verifies source records and hashes, the two reported examples, labelled title pages, safe missing/broken artwork, compact source images and unchanged edition fingerprints. The catalogue approval gate rejects generated covers. The shared `public-cover.js` renderer is used by client listings, static catalogue pages and book details. Catalogue pagination, bounded server searches and viewport image loading are preserved.
+`scripts/check-cover-release.cjs` verifies source records and hashes, the two reported examples, labelled title pages, safe missing/broken artwork, compact source images and unchanged edition fingerprints. The catalogue approval gate rejects generated covers. The shared `app/scripts/public-cover.js` renderer is used by client listings, static catalogue pages and book details. Catalogue pagination, bounded server searches and viewport image loading are preserved.
 
 `scripts/check-cover-cache.cjs` verifies retirement of the old public artwork and catalogue caches and the absence of fabricated offline image responses. Saved books, annotations, provider settings and downloaded sounds are not in those caches. Missing uncached artwork produces an image failure that the shared renderer replaces with plain text. `scripts/check-cover-publication.cjs` checks every generated book page and the approved-only publication artifact.
 

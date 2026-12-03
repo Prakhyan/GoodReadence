@@ -13,5 +13,5 @@ for(const track of tracks){
  console.log(track.label+': '+(bytes.length/1048576).toFixed(2)+' MB');
 }
 fs.writeFileSync('ambience/catalog.json',JSON.stringify(tracks,null,2)+'\n');
-fs.writeFileSync('reader-core.js',fs.readFileSync('reader-core.js','utf8').replace(/^const AMBIENCE_TRACKS=.*;$/m,'const AMBIENCE_TRACKS='+JSON.stringify(tracks)+';'));
+fs.writeFileSync('app/scripts/reader-core.js',fs.readFileSync('app/scripts/reader-core.js','utf8').replace(/^const AMBIENCE_TRACKS=.*;$/m,'const AMBIENCE_TRACKS='+JSON.stringify(tracks)+';'));
 console.log('Total: '+(tracks.reduce((n,t)=>n+t.bytes,0)/1048576).toFixed(1)+' MB');

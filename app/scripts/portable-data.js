@@ -87,7 +87,7 @@
     }
     const metadata=entries.get('goodreadence.json');const manifest=validate(JSON.parse(await metadata.text()));
     const records=[];for(const r of manifest.records){if(r.path){const file=entries.get(r.path);if(!file||file.size!==r.size||await digest(file)!==r.sha256)throw Error('A book file is incomplete or damaged.');records.push({key:r.key,sha256:r.sha256,value:new File([file],r.name||'book.pdf',{type:r.type||'application/octet-stream',lastModified:r.lastModified||0})});const book=manifest.books.find(b=>b.id===r.key);if(book)book.grFileHash=r.sha256}else records.push({key:r.key,value:r.value});onProgress('Checked '+records.length+' of '+manifest.records.length+' saved items…')}
-    for(const record of records)if(/^gr:font:/.test(record.key)){const {validateFont}=await import('./features/font-core.mjs');validateFont(new Uint8Array(await record.value.slice(0,48).arrayBuffer()),record.value.size)}
+    for(const record of records)if(/^gr:font:/.test(record.key)){const {validateFont}=await import('/features/font-core.mjs');validateFont(new Uint8Array(await record.value.slice(0,48).arrayBuffer()),record.value.size)}
     if(entries.size!==manifest.records.filter(r=>r.path).length+1)throw Error('The archive contains unlisted files.');return {...manifest,records};
   }
   const content=b=>JSON.stringify(Object.fromEntries(Object.entries(b).filter(([k])=>!['grClock','grFileHash','grModifiedAt','ts','lastReadAt'].includes(k))));

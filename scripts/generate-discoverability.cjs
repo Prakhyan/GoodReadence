@@ -1,4 +1,4 @@
-const sourceCover=require('../public-cover.js');
+const sourceCover=require('../app/scripts/public-cover.js');
 // Build-time HTML for every visitor, including crawlers with JavaScript disabled.
 const fs=require('node:fs'),path=require('node:path');
 const {origin,esc,books,bookPath,metadata,documentPage,card}=require('./seo-tools.cjs');

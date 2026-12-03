@@ -1,8 +1,8 @@
 {
-  "name": "goodreadence-vendored-dependencies",
-  "version": "1.8.3",
+  "name": "goodreadence",
+  "version": "1.8.4",
   "private": true,
-  "description": "Pinned versions of libraries served locally by the static GoodReadence app.",
+  "description": "A private PDF and EPUB reading room with tactile page turns, 5,000 classics, notes and offline reading.",
   "scripts": {
     "audit:security": "npm audit --omit=dev --audit-level=high",
     "preview": "node scripts/serve-local.cjs",
@@ -35,7 +35,8 @@
     "test:prd:browser": "node scripts/check-prd-browser.cjs && node scripts/check-prd-pdf-browser.cjs && node scripts/check-prd-extended-browser.cjs && node scripts/check-prd-activity-browser.cjs && node scripts/check-prd-cloud-browser.cjs && node scripts/check-prd-offline.cjs",
     "test:reader:lighting": "node scripts/check-turn-lighting.cjs",
     "test:reader:appearance": "node scripts/check-reader-contrast-bounds.cjs",
-    "test:reader:single": "node scripts/check-single-fold.cjs"
+    "test:reader:single": "node scripts/check-single-fold.cjs",
+    "test:project": "node scripts/check-project-layout.cjs"
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
@@ -50,5 +51,23 @@
   "devDependencies": {
     "playwright": "1.62.1",
     "typescript": "5.9.3"
-  }
+  },
+  "homepage": "https://goodreadence.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Prakhyan/GoodReadence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Prakhyan/GoodReadence/issues"
+  },
+  "keywords": [
+    "pdf-reader",
+    "epub-reader",
+    "flipbook",
+    "local-first",
+    "offline-first",
+    "pwa",
+    "reading",
+    "annotations"
+  ]
 }

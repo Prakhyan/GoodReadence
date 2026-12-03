@@ -6,4 +6,4 @@ for(const entry of catalog.filter(t=>t.generation)){
   if(result.error)throw result.error;if(result.status!==0)throw Error('Audio encoding failed: '+entry.label);
   const bytes=fs.readFileSync(entry.file);entry.bytes=bytes.length;entry.sha256=crypto.createHash('sha256').update(bytes).digest('hex');
 }
-fs.writeFileSync('ambience/catalog.json',JSON.stringify(catalog,null,2)+'\n');const core=fs.readFileSync('reader-core.js','utf8');fs.writeFileSync('reader-core.js',core.replace(/^const AMBIENCE_TRACKS=.*;$/m,'const AMBIENCE_TRACKS='+JSON.stringify(catalog)+';'));console.log('Updated original focus tracks, checksums and player catalogue.');
+fs.writeFileSync('ambience/catalog.json',JSON.stringify(catalog,null,2)+'\n');const core=fs.readFileSync('app/scripts/reader-core.js','utf8');fs.writeFileSync('app/scripts/reader-core.js',core.replace(/^const AMBIENCE_TRACKS=.*;$/m,'const AMBIENCE_TRACKS='+JSON.stringify(catalog)+';'));console.log('Updated original focus tracks, checksums and player catalogue.');

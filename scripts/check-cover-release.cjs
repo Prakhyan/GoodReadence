@@ -1,5 +1,5 @@
 const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),vm=require('vm'),{check}=require('./catalogue-approval.cjs');
-const books=JSON.parse(fs.readFileSync('public-books/catalog.json')),report=JSON.parse(fs.readFileSync('docs/cover-rights-review.json')),presentation=require('../public-cover.js');
+const books=JSON.parse(fs.readFileSync('public-books/catalog.json')),report=JSON.parse(fs.readFileSync('docs/cover-rights-review.json')),presentation=require('../app/scripts/public-cover.js');
 check(books);assert.equal(books.length,5000);let bytes=0;const records=new Map(report.records.map(r=>[r.id,r]));
 for(const b of books){
  assert(!b.coverDesignVersion,'Collection artwork must remain separate from source-cover provenance');
@@ -19,6 +19,6 @@ for(const [kind,count]of Object.entries(report.counts))assert.equal(count,books.
 assert(!presentation.markup({cover:null,title:'<script>'}).includes('<script>'));
 assert(presentation.markup({cover:'public-books/test.jpg',title:'<script>'}).includes('&lt;script&gt;'));
 let errorListener;const frame={innerHTML:''},image={matches:()=>true,closest:()=>frame};
-const sandbox={document:{addEventListener:(event,fn)=>{if(event==='error')errorListener=fn},createElement:()=>({})},window:{}};vm.runInNewContext(fs.readFileSync('public-cover.js','utf8'),sandbox);errorListener({target:image});assert(frame.innerHTML.includes('No cover image available'));assert(!frame.innerHTML.includes('svg'));
+const sandbox={document:{addEventListener:(event,fn)=>{if(event==='error')errorListener=fn},createElement:()=>({})},window:{}};vm.runInNewContext(fs.readFileSync('app/scripts/public-cover.js','utf8'),sandbox);errorListener({target:image});assert(frame.innerHTML.includes('No cover image available'));assert(!frame.innerHTML.includes('svg'));
 let notice;errorListener({target:{matches:()=>true,closest:()=>null,replaceWith:value=>{notice=value}}});assert.equal(notice.textContent,'No cover image available');
 console.log(JSON.stringify({pass:true,books:books.length,...report.counts,totalCoverBytes:bytes,sourceApprovalsUnchanged:true}));

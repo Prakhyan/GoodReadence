@@ -1,6 +1,6 @@
 /* Pinned, local PDF.js. Document scripts and JavaScript evaluation stay disabled. */
 (()=>{
-  const root=new URL('vendor/pdfjs/',document.currentScript.src);
+  const root=new URL('/vendor/pdfjs/',location.origin);
   let ready;
   function load(){return ready||(ready=import(new URL('legacy/build/pdf.min.mjs',root)).then(lib=>{
     lib.GlobalWorkerOptions.workerSrc=new URL('legacy/build/pdf.worker.min.mjs',root).href;

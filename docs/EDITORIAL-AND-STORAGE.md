@@ -4,11 +4,11 @@ The home page retains its illustrated books, coloured background and interactive
 
 ## Product facts
 
-`product-facts.js` supplies the supported formats and catalogue count to the page generators and import controls. The current catalogue contains 5,000 reviewed books. Public-library additions default to the original EPUB; readers can choose a PDF reading copy prepared on their device. They are separate saved editions. The PDF conversion does not reproduce an original printed edition.
+`app/scripts/product-facts.js` supplies the supported formats and catalogue count to the page generators and import controls. The current catalogue contains 5,000 reviewed books. Public-library additions default to the original EPUB; readers can choose a PDF reading copy prepared on their device. They are separate saved editions. The PDF conversion does not reproduce an original printed edition.
 
 PDF and EPUB are the primary reading formats. JPG and PNG can be combined into a PDF. DOCX and PPTX are experimental text imports: original layout and illustrations are not preserved. CBZ is not supported. Public cloud sign-in remains inactive until provider registrations are configured.
 
-`editorial-layout.cjs`, its two HTML templates and `editorial-copy.cjs` generate the shared navigation, footer, home page, FAQ and contact copy. `restored-landing.css` preserves the original home artwork and cover interactions. `editorial.css` supplies the reading/settings paper, ink, muted text, rule and accent tokens, with serif headings, humanist sans controls and monospace folios. Reader-selected page and annotation colours remain available.
+`editorial-layout.cjs`, its two HTML templates and `editorial-copy.cjs` generate the shared navigation, footer, home page, FAQ and contact copy. `app/styles/restored-landing.css` preserves the original home artwork and cover interactions. `app/styles/editorial.css` supplies the reading/settings paper, ink, muted text, rule and accent tokens, with serif headings, humanist sans controls and monospace folios. Reader-selected page and annotation colours remain available.
 
 ## Storage and backups
 
