@@ -151,7 +151,8 @@ function buildSheet(front,back){
     const hinge=document.createElement('div');hinge.className='curl-segment';hinge.style.width=(width+.6)+'px';hinge.style.left=(i?width:0)+'px';
     for(const [faceIndex,source]of [front,back].entries()){
       const face=document.createElement('div');face.className='curl-face'+(faceIndex?' curl-back':'');
-      if(source){const renderWidth=(lowMemory||matchMedia('(pointer:coarse)').matches)?Math.min(source.width,Math.round(W*1.25)):source.width,canvas=document.createElement('canvas');canvas.width=Math.ceil(renderWidth/count)+1;canvas.height=Math.round(renderWidth*source.height/source.width);const sourceX=(faceIndex?count-i-1:i)*source.width/count,context=canvas.getContext('2d');if(brightness!=='100%')context.filter='brightness('+brightness+')';context.drawImage(source,sourceX,0,Math.min(source.width-sourceX,source.width/count+1),source.height,0,0,canvas.width,canvas.height);face.append(canvas)}
+      face.style.setProperty('--slice-x',((faceIndex?count-i-1:i)*width)+'px');
+      if(source){const renderWidth=source.width,canvas=document.createElement('canvas');canvas.width=Math.ceil(renderWidth/count)+1;canvas.height=Math.round(renderWidth*source.height/source.width);const sourceX=(faceIndex?count-i-1:i)*source.width/count,context=canvas.getContext('2d');if(brightness!=='100%')context.filter='brightness('+brightness+')';context.drawImage(source,sourceX,0,Math.min(source.width-sourceX,source.width/count+1),source.height,0,0,canvas.width,canvas.height);face.append(canvas)}
       hinge.append(face);
     }
     parent.append(hinge);parent=hinge;strips.push(hinge);
@@ -160,7 +161,18 @@ function buildSheet(front,back){
 }
 function pose(progress){
   const lift=Math.sin(Math.PI*progress),count=strips.length;let previous=0,x=0,z=0,min=0,max=0;
-  strips.forEach((hinge,i)=>{const position=(i+.5)/count,angle=-180*progress+42*lift*(2*position-1),radians=angle*Math.PI/180;hinge.style.transform='rotateY('+(angle-previous)+'deg)';previous=angle;x+=W/count*Math.cos(radians);z-=W/count*Math.sin(radians);const projected=x+z*.12;min=Math.min(min,projected);max=Math.max(max,projected)});
+  const angleAt=position=>-180*progress+42*lift*(2*position-1);
+  const shadeAt=position=>.22*lift*(1-Math.abs(Math.cos(angleAt(position)*Math.PI/180)));
+  strips.forEach((hinge,i)=>{
+    const angle=angleAt((i+.5)/count),radians=angle*Math.PI/180;
+    hinge.style.transform='rotateY('+(angle-previous)+'deg)';previous=angle;
+    // Light belongs to the sheet. Neighbouring strips meet at the same tone,
+    // and the first/last poses match the stationary pages' gutter exactly.
+    hinge.style.setProperty('--curl-start',shadeAt(i/count).toFixed(4));
+    hinge.style.setProperty('--curl-end',shadeAt((i+1)/count).toFixed(4));
+    x+=W/count*Math.cos(radians);z-=W/count*Math.sin(radians);
+    const projected=Math.max(-W,Math.min(W,x-z*.22));min=Math.min(min,projected);max=Math.max(max,projected);
+  });
   // Keep the shadow texture at a fixed size: transforms and opacity share the
   // sheet's frame clock without resizing a blurred layer on every frame.
   if(turnShadow){turnShadow.style.transform='translate3d('+min+'px,0,0) scaleX('+Math.max(.015,(max-min)/W)+')';turnShadow.style.opacity=(.12*lift).toFixed(3)}
