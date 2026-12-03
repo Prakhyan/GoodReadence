@@ -29,3 +29,19 @@ html:has(main.info-page),body:has(main.info-page){background:radial-gradient(ell
 html[data-appearance=dark]:has(main.info-page),html[data-appearance=dark] body:has(main.info-page){background:radial-gradient(ellipse at 85% 15%,#62468628,transparent 45%),var(--paper);color:var(--ed-ink)}
 
 main.info-page{background:transparent}
+
+/* Interface colours follow app appearance, independently of the book's paper.
+   Override the old reader-theme variables at the control surfaces, not the pages. */
+:is(#bar,#bh,#dr,#pp,#sp){--ink:var(--ed-ink)!important;--fg:var(--ed-ink)!important;--bar:var(--paper)!important;--bb:var(--paper)!important;--sf:var(--surface-raised)!important;--bd:var(--rule)!important;--ac:var(--accent)!important;color:var(--ed-ink);color-scheme:inherit}
+#dr #dh button,#dr #tabs button{color:var(--ed-ink)!important;background:var(--surface-raised)!important;border-color:var(--rule)!important}
+#dr #tabs button.a{background:color-mix(in srgb,var(--accent) 14%,var(--surface-raised))!important;border-color:var(--accent)!important}
+#bar #readerTools :is(label,button,select),#bar .g button,#bh,#pp button,#sp button{color:var(--ed-ink)!important}
+#bar #readerTools :is(label,button),#pp button,#sp button{background-color:var(--surface-raised)}
+#bar #readerTools select option{color:var(--ed-ink)!important;background:var(--surface-raised)!important}
+#dr #dh button:hover,#dr #tabs button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface-raised))!important}
+#dr button:focus-visible,#bar button:focus-visible,#pp button:focus-visible,#sp button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#bar #readerTools :is(button span,label span){color:inherit!important}#bar :is(#pl,#zl,#readerEstimate){color:var(--quiet)!important}
+/* Change text and its backing together when switching appearance. */
+#bar button,#dr button,#pp button,#sp button{transition-property:transform!important}
+/* Primary actions use a paired foreground/background in each appearance. */
+:is(button,a).page-cta,button.portable-primary,#portableDialog .portable-primary,.offline-primary{background:var(--accent)!important;color:var(--paper)!important}

@@ -1,6 +1,6 @@
 {
   "name": "goodreadence-vendored-dependencies",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "private": true,
   "description": "Pinned versions of libraries served locally by the static GoodReadence app.",
   "scripts": {
@@ -33,7 +33,8 @@
     "test:cloud:auth": "node scripts/check-cloud-auth.cjs",
     "test:prd:core": "node scripts/check-prd-core.mjs",
     "test:prd:browser": "node scripts/check-prd-browser.cjs && node scripts/check-prd-pdf-browser.cjs && node scripts/check-prd-extended-browser.cjs && node scripts/check-prd-activity-browser.cjs && node scripts/check-prd-cloud-browser.cjs && node scripts/check-prd-offline.cjs",
-    "test:reader:lighting": "node scripts/check-turn-lighting.cjs"
+    "test:reader:lighting": "node scripts/check-turn-lighting.cjs",
+    "test:reader:appearance": "node scripts/check-reader-contrast-bounds.cjs"
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",

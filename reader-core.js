@@ -152,7 +152,13 @@ function buildSheet(front,back){
     for(const [faceIndex,source]of [front,back].entries()){
       const face=document.createElement('div');face.className='curl-face'+(faceIndex?' curl-back':'');
       face.style.setProperty('--slice-x',((faceIndex?count-i-1:i)*width)+'px');
-      if(source){const renderWidth=source.width,canvas=document.createElement('canvas');canvas.width=Math.ceil(renderWidth/count)+1;canvas.height=Math.round(renderWidth*source.height/source.width);const sourceX=(faceIndex?count-i-1:i)*source.width/count,context=canvas.getContext('2d');if(brightness!=='100%')context.filter='brightness('+brightness+')';context.drawImage(source,sourceX,0,Math.min(source.width-sourceX,source.width/count+1),source.height,0,0,canvas.width,canvas.height);face.append(canvas)}
+      if(source){
+        const scale=source.width/W,start=(faceIndex?count-i-1:i)*source.width/count,sourceX=Math.floor(start),canvas=document.createElement('canvas');
+        canvas.width=Math.ceil((width+.6)*scale)+1;canvas.height=source.height;
+        canvas.style.cssText=`position:absolute;width:${canvas.width/scale}px;height:100%;left:${(sourceX-start)/scale}px`;
+        const context=canvas.getContext('2d');if(brightness!=='100%')context.filter='brightness('+brightness+')';
+        context.drawImage(source,-sourceX,0);face.append(canvas);
+      }
       hinge.append(face);
     }
     parent.append(hinge);parent=hinge;strips.push(hinge);

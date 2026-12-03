@@ -12,8 +12,8 @@ const base=process.env.GR_BASE_URL||'http://127.0.0.1:8805';
    // A same-size observer callback must retain rendered pages and paper geometry.
    assert(await page.evaluate(()=>{fit();const version=ver,keys=[...cache.keys()].join(),depth=book.style.getPropertyValue('--cover-depth');fit();return ver===version&&keys===[...cache.keys()].join()&&depth===book.style.getPropertyValue('--cover-depth')}));
    for(const appearance of ['light','dark'])for(const readingTheme of [0,1,2]){
-    const controls=await page.evaluate(({appearance,readingTheme})=>{GRAppearance.set(appearance);th=readingTheme;theme();return [...document.querySelectorAll('#readingView,#readingDesk')].map(el=>({background:getComputedStyle(el).backgroundColor,colour:getComputedStyle(el).color,label:getComputedStyle(el.parentElement).color,option:getComputedStyle(el.options[0]).color}))},{appearance,readingTheme});
-    assert(controls.every(c=>c.background==='rgba(0, 0, 0, 0)'&&c.colour===c.label&&c.option===c.colour));
+    const controls=await page.evaluate(({appearance,readingTheme})=>{GRAppearance.set(appearance);th=readingTheme;theme();return [...document.querySelectorAll('#readingView,#readingDesk')].map(el=>({colour:getComputedStyle(el).color,label:getComputedStyle(el.parentElement).color,option:getComputedStyle(el.options[0]).color,expected:getComputedStyle(bar).color}))},{appearance,readingTheme});
+    assert(controls.every(c=>c.colour===c.expected&&c.colour===c.label&&c.option===c.colour));
    }
    await page.evaluate(()=>{th=0;theme();GRAppearance.set('light');fit()});await page.waitForFunction(()=>Ls.p===13&&Rs.p===14);await page.evaluate(async()=>await q);
    // Exercise every curl pose. The cast shadow never resizes or blurs and the

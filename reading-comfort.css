@@ -5,7 +5,9 @@
 #book>.pg{z-index:3}
 .hardcover{position:absolute;top:-3px;height:calc(100% + 8px);width:calc(50% + 5px);z-index:0;pointer-events:none;border:1px solid var(--cover-border,#36263c);box-sizing:border-box;background:linear-gradient(100deg,var(--cover-shadow,#38263f),var(--cover-colour,#5d4366) 45%,var(--cover-shadow,#44304d));box-shadow:0 1px 0 #a48baf66,inset 0 0 0 1px #ffffff12,0 5px 12px #0003;border-radius:3px;}
 /* The animated sheet must sit above the static page faces, not behind them. */
-#book{perspective:7000px}
+/* A top-down reading view keeps paper and boards on the same fixed footprint.
+   Perspective magnification made lifted strips overhang, then shrink on landing. */
+#book{perspective:none}
 #book>#sh{z-index:6}
 #book.turn{transition:transform var(--turn-duration,700ms) cubic-bezier(.2,.75,.24,1)}
 html[data-book-cover=none] .hardcover{display:none!important}
@@ -79,9 +81,11 @@ html[data-appearance=dark] .gr-dialog{--surface:#19151f;--surface-raised:#261f30
 /* Slice the same gutter light as the resting page, rather than introducing it
    only after the animated sheet disappears. The bend adds continuous shading. */
 #sh .curl-face::before,#sh .curl-face::after{content:'';position:absolute;inset:0;pointer-events:none}
-#sh .curl-face::before{background-image:var(--page-right-light);background-size:var(--w) 100%;background-position:calc(-1 * var(--slice-x)) 0;background-repeat:no-repeat;opacity:.55}
+#sh .curl-face::before{z-index:1;background-image:var(--page-right-light);background-size:var(--w) 100%;background-position:calc(-1 * var(--slice-x)) 0;background-repeat:no-repeat;opacity:.55}
+#sh .curl-back{transform:rotateY(180deg) translateX(.6px) translateZ(.04px)}
+#sh .curl-face{overflow:hidden}
 #sh .curl-back::before{background-image:var(--page-left-light)}
-#sh .curl-face::after{background:linear-gradient(90deg,rgba(24,17,10,var(--curl-start,0)),rgba(24,17,10,var(--curl-end,0)))}
+#sh .curl-face::after{z-index:2;background:linear-gradient(90deg,rgba(24,17,10,var(--curl-start,0)),rgba(24,17,10,var(--curl-end,0)))}
 #sh .curl-back::after{background:linear-gradient(90deg,rgba(24,17,10,var(--curl-end,0)),rgba(24,17,10,var(--curl-start,0)))}
 #sh .curl-segment::after{display:none}#book .sd{z-index:2;transition:none!important}#book.turn .book-spine{display:block;opacity:var(--turn-spine-opacity,.6)}#book.one .book-spine{display:none!important}#book .hardcover,#book::before,#book::after{transition:none!important}
 #lookupDialog #lookupStatus:empty{display:none}#lookupDialog .lookup-providers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}#lookupDialog .lookup-providers button{min-height:44px;text-align:center}
