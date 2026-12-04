@@ -188,10 +188,6 @@ html[data-book-cover=none] #book.one .folded-stack::before{display:none}
 #epReader .ep-menu-grid button{min-height:42px;background:var(--surface-raised);color:var(--ed-ink);border:1px solid var(--rule);border-radius:10px}
 #epReader #epPaper{isolation:isolate}
 #epReader #epPaper::after{z-index:1}
-#epReader .ep-turn-leaf{position:absolute;top:0;height:100%;transform-origin:left center;transform-style:preserve-3d;z-index:4;pointer-events:none;will-change:transform}
-#epReader .ep-turn-face{position:absolute;inset:0;background:var(--ep-turn-paper);backface-visibility:hidden;overflow:hidden;border-radius:inherit}
-#epReader .ep-turn-back{transform:rotateY(180deg)}
-#epReader .ep-turn-face::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0 / var(--ep-turn-shade)),transparent 20%,transparent 75%,rgb(0 0 0 / var(--ep-turn-shade)));pointer-events:none}
 #epReader[data-ep-view=single] #epPaper{box-shadow:-4px 1px 0 #c3b8a8,-7px 2px 0 #aa9b87,-9px 3px 0 #58445f,0 8px 24px #21162828}
 @media(max-width:700px){#epReader .ep-navigation{gap:2px;flex-wrap:wrap}#epReader #epScrub{flex:1 1 90px}#epReader .ep-position-context{margin:0 4px;min-width:70px}#epReader .ep-zoom{gap:1px}#epReader #epToolbar .ep-navigation button{width:27px}#epReader #epReadingTools label{flex:1 1 40%}#epReader #epReadingTools select{width:95px}#epReader #epPanel{bottom:190px;max-height:52dvh}}
 
@@ -199,4 +195,63 @@ html[data-book-cover=none] #book.one .folded-stack::before{display:none}
 #epReader #epStage #epPaper{border-color:var(--cover-border,#655165);box-shadow:0 2px 0 #b2a898,0 5px 0 var(--cover-colour,#58445f),0 12px 24px #21162828,inset 9px 0 12px -12px #49363380}
 html[data-book-cover=none] #epReader #epStage #epPaper{border-color:#b2a898;box-shadow:0 2px 0 #b2a898,0 9px 22px #21162820}
 
-#epReader .ep-turn-stationary{position:absolute;top:0;height:100%;overflow:hidden;z-index:3;background:var(--ep-turn-paper);pointer-events:none}
+
+/* Reflowed text sits on book-shaped paper, independent of the app's appearance. */
+#epReader #epStage #epPaper,#epReader[data-ep-view=single] #epStage #epPaper{max-width:min(100%,var(--ep-book-width,1120px),var(--ep-measure-max,1120px))}
+#epReader[data-ep-view=scroll] #epStage #epPaper{max-width:850px}
+#epReader #epText p{margin:0 0 .7em}
+#epReader #epText p[data-kind=h1]{font-size:1.45em;letter-spacing:-.015em;margin:.7em 0 1.2em}
+#epReader #epText p[data-kind=h2]{font-size:1.2em;margin:.8em 0 1em}
+#epReader #epText p:is([data-kind=h3],[data-kind=h4],[data-kind=h5],[data-kind=h6]){font-size:1em;text-align:left;line-height:1.45;margin:.6em 0 .8em}
+#epReader #epPaper{touch-action:pan-y}
+#epReader .ep-turn-viewport{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:layout paint}
+#epReader .ep-turn-leaf{position:absolute;top:0;transform-style:preserve-3d;transform-origin:left center;z-index:3;pointer-events:none}
+#epReader .ep-curl-segment{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:left center;will-change:transform}
+#epReader .ep-curl-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:var(--ep-turn-paper,#fbf8f2)}
+#epReader .ep-curl-back{transform:rotateY(180deg)}
+#epReader .ep-curl-face canvas{display:block;max-width:none!important}
+#epReader .ep-curl-face::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(0 0 0 / var(--ep-shade-start,0)),rgb(0 0 0 / var(--ep-shade-end,0)))}
+#epReader .ep-turn-still{position:absolute;top:0;z-index:0;max-width:none!important}
+#epReader .ep-turn-cast{position:absolute;top:0;z-index:1;background:linear-gradient(90deg,#33281b00,#33281b 20%,#33281b00);transform-origin:left center;will-change:transform,opacity;pointer-events:none}
+#epReader[data-ep-view=single] #epPaper::before{content:'';position:absolute;left:calc(-6px - var(--ep-fold-lift,0px));top:2px;bottom:1px;width:6px;z-index:3;pointer-events:none;background:repeating-linear-gradient(90deg,#b8ac99 0 1px,#eee7d9 1px 2px);border-radius:80% 0 0 70%;box-shadow:-2px 2px 3px #29201925}
+/* A consistent sheet header stays visible while longer controls scroll. */
+#epReader #epPanel{bottom:var(--ep-controls-height,135px);padding:0 24px 22px;max-height:min(64dvh,600px);border-radius:20px;box-shadow:0 18px 64px #0d091d38;overscroll-behavior:contain}
+#epReader #epPanel[hidden]{display:none!important}
+#epReader .ep-panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:3;margin:0 -24px 18px;padding:20px 24px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+#epReader .ep-panel-header h2{font:400 26px/1.2 var(--face-serif);letter-spacing:-.025em;margin:0;min-width:0}
+#epReader #epPanel .ep-panel-close{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0;flex:none;border:1px solid var(--rule);border-radius:50%;background:var(--surface-raised);color:var(--ed-ink);font:22px/1 var(--face-ui)}
+#epReader #epPanel :is(button,input,select,textarea){color:var(--ed-ink);border-color:var(--rule);font-family:var(--face-ui)}
+#epReader #epPanel :is(input[type=search],select,textarea){background:var(--surface-raised);border:1px solid var(--rule);border-radius:9px;padding:10px 12px;max-width:100%;box-sizing:border-box}
+#epReader #epPanel>label,#epReader .ep-book-settings>label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;font-size:12px;border-bottom:1px solid var(--rule);padding:7px 0;margin:0}
+#epReader .ep-type-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:10px 0 18px}
+#epReader .ep-type-controls label{display:grid;gap:8px;font-size:11px;color:var(--quiet)}
+#epReader .ep-type-controls select{width:100%}
+#epReader .ep-menu-panel{width:min(520px,calc(100% - 32px))}
+#epReader .ep-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#epReader .ep-menu-actions button{min-height:38px;border:1px solid var(--rule);border-radius:11px;background:var(--surface-raised);font-size:12px}
+#epReader .ep-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#epReader .ep-menu-grid button{min-height:44px;border:0;border-radius:11px;background:var(--surface);font-size:12px;font-weight:600}
+#epReader .ep-menu-grid button:hover,#epReader .ep-menu-actions button:hover{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#epReader .ep-panel-note{font:12px/1.7 var(--face-ui);color:var(--quiet);margin:12px 0 18px}
+#epReader .ep-index-list{list-style:none;margin:0;padding:0}
+#epReader .ep-index-list button{display:flex;align-items:baseline;gap:18px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:15px 0;background:transparent;font:15px/1.5 var(--face-serif)}
+#epReader .ep-index-number{font:10px var(--face-number);color:var(--quiet);flex:none}
+#epReader .ep-index-list [aria-current]{color:var(--accent);font-weight:600}
+#epReader .ep-search-results button{display:grid;gap:8px;text-align:left;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--rule);background:transparent}
+#epReader .ep-search-results strong{font:16px/1.4 var(--face-serif)}#epReader .ep-search-results span{font:12px/1.7 var(--face-ui);color:var(--quiet)}
+#epReader .ep-pages-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#epReader .ep-pages-grid button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:100px;border:1px solid var(--rule);border-radius:5px 9px 9px 5px;background:var(--surface-raised);box-shadow:0 2px 0 var(--rule)}
+#epReader .ep-pages-grid strong{font:26px var(--face-serif)}#epReader .ep-pages-grid span{font:9px var(--face-ui);color:var(--quiet);letter-spacing:.08em;text-transform:uppercase}
+#epReader .ep-pages-grid [aria-current]{border-color:var(--accent);background:var(--surface)}
+#epReader .ep-book-settings{border:0;padding:0;margin:0 0 20px}
+#epReader .ep-book-settings legend,#epReader .ep-settings-label{color:var(--quiet);font:10px var(--face-ui);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 12px}
+#epReader .ep-brightness{display:flex;align-items:center;gap:10px;font:11px var(--face-number)}#epReader .ep-brightness button{width:30px;height:30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface-raised)}
+#epReader .ep-typography-link{margin-top:14px;padding:9px 14px;background:var(--surface-raised);border:1px solid var(--rule);border-radius:9px;font-size:12px}
+#epReader #epPanel :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:700px){#epReader .ep-type-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#epReader .ep-pages-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#epReader #epPanel{padding:0 18px 18px;max-height:58dvh}#epReader .ep-panel-header{margin:0 -18px 14px;padding:16px 18px 13px}#epReader .ep-panel-header h2{font-size:24px}#epReader[data-ep-view=dual] #epPaper::after{display:block;width:24px}}
+
+#epReader[data-ep-view=dual] #epPaper::after{z-index:5}
+
+#epReader #epPanel{--ink:var(--ed-ink);--fg:var(--ed-ink);--bar:var(--paper);--bb:var(--paper);--sf:var(--surface-raised);--bd:var(--rule);--ac:var(--accent)}
+
+#epReader :is(button,input,select,textarea){transition-property:transform!important}
