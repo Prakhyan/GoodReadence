@@ -167,3 +167,7 @@ html[data-book-cover=none] #book.one .folded-stack::before{display:none}
 #epReader[data-ep-theme=amber] #epPaper{--ep-paper:#241a10!important;border-color:#756044}
 #epReader:is([data-ep-theme=oled],[data-ep-theme=amber]) #epPaper::after{opacity:.2}
 @media(max-width:700px){#epReader #epStage #epPaper{padding:24px var(--ep-padding,6%)}#epReader[data-ep-view=single] #epPaper{max-width:none}#epReader #epPaper::after{display:none}}
+#epReader #epStage #epPaper{max-width:min(1120px,var(--ep-measure-max,1120px))}
+#epReader[data-ep-view=single] #epStage #epPaper{max-width:min(620px,calc((100dvh - 170px)*.76),var(--ep-measure-max,620px))}
+#epReader[data-ep-view=scroll] #epStage #epPaper{max-width:850px}
+@media(max-width:700px){#epReader[data-ep-view=single] #epStage #epPaper{max-width:100%}}
