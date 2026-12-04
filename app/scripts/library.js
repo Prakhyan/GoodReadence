@@ -5,7 +5,7 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ratingProvider=r=>r?.source||(r?.url?.includes('goodreads.com')?'Goodreads':'Open Library');
   const coverURL=b=>window.GRPublicCover.url(b);
-  const editionLabel=document.createElement('label');editionLabel.innerHTML='Add as <select id="libraryFormat"><option value="epub">EPUB · adjustable type</option><option value="pdf">PDF · fixed reading copy</option></select>';document.querySelector('.library-filters').append(editionLabel);const format=()=>$('#libraryFormat').value,savedKey=id=>id+':'+format(),isSaved=id=>saved.has(savedKey(id));$('#libraryFormat').onchange=()=>{if(!active)render()};
+  const editionLabel=document.createElement('label');editionLabel.innerHTML='Add as <select id="libraryFormat"><option value="pdf">PDF · fixed reading copy</option><option value="epub">EPUB · adjustable type</option></select>';document.querySelector('.library-filters').append(editionLabel);const format=()=>$('#libraryFormat').value,savedKey=id=>id+':'+format(),isSaved=id=>saved.has(savedKey(id));$('#libraryFormat').onchange=()=>{if(!active)render()};
   const seedKey='gr:catalogueSessionSeed',newSeed=()=>Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('-');
   let sessionSeed;try{sessionSeed=sessionStorage.getItem(seedKey);if(!sessionSeed){sessionSeed=newSeed();sessionStorage.setItem(seedKey,sessionSeed)}}catch{sessionSeed=newSeed()}
   let books=[],page=1,active=null,opener=null,state={total:0,catalogueTotal:0,pages:1,genres:[]},requestId=0,requestController,searchTimer,shuffleSeed=sessionSeed,detailsEpoch=0;const saved=new Set(),pagesCache=new Map(),detailsCache=new Map();

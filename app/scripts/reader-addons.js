@@ -118,3 +118,5 @@
 })();
 
 (()=>{document.addEventListener('click',event=>{const dialog=event.target;if(!(dialog instanceof HTMLDialogElement)||!dialog.open||dialog.id==='epReader')return;const box=dialog.getBoundingClientRect();if(event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top&&event.clientY<=box.bottom)return;const cancel=new Event('cancel',{cancelable:true});if(dialog.dispatchEvent(cancel))dialog.close()})})();
+
+(()=>{const row=document.createElement('div');row.className='row';const label=document.createElement('label');label.textContent='Page-turn speed';label.append(GRPageTurn.control());row.append(label);document.querySelector('#pt').closest('.row').after(row);const stage=document.querySelector('.cover-stage'),original=document.querySelector('#intro .intro-art');if(stage&&original){const art=original.cloneNode(true);art.classList.add('shelf-book-art');art.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));stage.append(art)}})();
