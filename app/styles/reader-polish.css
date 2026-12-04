@@ -113,3 +113,21 @@
   .stats-metrics strong{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.streak-flame.lit .flame-outer,.streak-flame.lit .flame-core,.streak-flame .flame-tongue,.streak-flame .flame-spark{animation:none}.streak-flame .flame-spark{display:none}}
+
+/* File preparation is a workbench, with one clear action at a time. */
+#prepDialog.gr-dialog{width:min(620px,calc(100% - 28px));max-height:calc(100dvh - 40px);box-sizing:border-box;padding:30px;border-radius:22px!important;border:1px solid var(--rule)!important;background:var(--paper)!important;color:var(--ed-ink)!important;box-shadow:0 24px 90px #0004}
+#prepDialog .prep-heading{padding:0 28px 20px 0;margin-bottom:20px;border-bottom:1px solid var(--rule)}
+#prepDialog .prep-heading .eyebrow{font:10px var(--face-ui);letter-spacing:.15em;color:var(--accent);margin:0 0 12px}
+#prepDialog #prepTitle{font:400 32px/1.15 var(--face-serif);letter-spacing:-.025em;margin:0 0 12px}
+#prepDialog .quiet{font-size:12px;line-height:1.7;color:var(--quiet);margin:0}
+#prepDialog>label,#prepDialog #rangeOptions>label,#prepDialog #compressionOptions>label{font-size:12px;margin:18px 0 8px;display:block}
+#prepDialog :is(select,input:not([type=checkbox])){box-sizing:border-box;min-height:44px;border-radius:10px!important;border:1px solid var(--rule);background:var(--surface-raised);color:var(--ed-ink);padding:10px 12px;width:100%;font-size:13px}
+#prepDialog .prep-upload{display:flex;align-items:center;gap:16px;padding:18px;border:1px dashed var(--rule);border-radius:12px;background:var(--surface);margin-top:8px}
+#prepDialog .prep-upload span{font-size:12px;color:var(--quiet)}
+#prepDialog .prep-file-input{position:absolute;width:1px!important;height:1px;opacity:0;pointer-events:none}
+#prepDialog :is(.prep-choose,.gr-button){min-height:42px;padding:10px 18px;border-radius:10px!important;color:var(--ed-ink);border:1px solid var(--rule);background:var(--surface-raised)}
+#prepDialog .prep-primary{background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent)!important}
+#prepDialog #prepStatus{color:var(--quiet);font-size:12px;line-height:1.6;margin:22px 0 14px}
+#prepDialog .gr-file-list{padding:0;list-style:none}#prepDialog .gr-file-list li{padding:12px 0;border-bottom:1px solid var(--rule);font-size:12px}
+#prepDialog .close-dialog{position:absolute;right:18px;top:18px;border-radius:50%!important;width:32px;height:32px}
+@media(max-width:540px){#prepDialog.gr-dialog{padding:24px 20px}#prepDialog #prepTitle{font-size:28px}#prepDialog .prep-upload{gap:12px;padding:14px}#prepDialog .prep-upload span{max-width:16ch}}

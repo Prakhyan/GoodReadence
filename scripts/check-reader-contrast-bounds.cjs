@@ -67,7 +67,7 @@ async function contrast(page,selector){return page.locator(selector).evaluateAll
     const controls=await contrast(page,'#epReader button,#epReader select');assert(controls.every(c=>c.ratio>=4.5),JSON.stringify({appearance,value,failed:controls.filter(c=>c.ratio<4.5)}));
    }
   }
-  await page.locator('#epHome').click();
+  await page.locator('#epMenu').click();await page.locator('#epPanel').getByRole('button',{name:'Library',exact:true}).click();
   assert.deepEqual(errors,[]);await context.close();console.log('PASS '+(mobile?'phone':'desktop')+': readable controls across two appearances and six paper themes; curl bounded at 61 poses; no landing shift.');
  }
  // Shared buttons on the public pages follow the same appearance.

@@ -20,3 +20,26 @@
  function bind(){document.querySelector('#intro a[href="#about"]')?.addEventListener('click',event=>{event.preventDefault();document.querySelector('#about')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});history.replaceState(null,'','#about')});const button=document.querySelector('#appearanceToggle');if(button)button.onclick=()=>set(document.documentElement.dataset.appearance==='dark'?'light':'dark',true);paint()}
  window.GRAppearance={set,bind,preference:()=>preference};paint();document.addEventListener('DOMContentLoaded',bind);system.addEventListener('change',()=>{if(preference==='system')paint()});addEventListener('pageshow',()=>set(read()));addEventListener('storage',event=>{if(event.key==='gr:appearance'||event.key===null)set(read())});
 })();
+
+/* Public-site counts only. Never send private reader URLs or custom reading events. */
+(()=>{
+ const permitted=new Set(['/','/index.html','/about','/about.html','/help','/faq.html','/updates','/updates.html','/contact','/contact.html','/privacy','/privacy.html','/library','/library.html']);
+ const publicPath=path=>permitted.has(path)||/^\/library\/(?:page\/\d+|[a-z0-9-]+)(?:\.html)?$/.test(path);
+ function allowed(){return location.hostname==='goodreadence.vercel.app'&&navigator.onLine&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl&&publicPath(location.pathname)&&!/[?&#](?:code|state|token|access_token|pair|transfer|open)=/i.test(location.href)}
+ function clean(event){
+  if(!allowed()||event.type!=='pageview')return null;
+  try{
+   const url=new URL(event.url);if(url.origin!==location.origin||!publicPath(url.pathname))return null;
+   // Callback and direct-transfer addresses must never become analytics referrers.
+   if(document.referrer&&/[?&#](?:code|state|token|access_token|pair|transfer|open)=/i.test(document.referrer))return null;
+   return {type:'pageview',url:url.origin+(/^\/library\/(?!page\/)/.test(url.pathname)?'/library/book':url.pathname)};
+  }catch{return null}
+ }
+ function start(){
+  if(!allowed()||document.querySelector('script[data-gr-traffic]'))return;
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+  window.va('beforeSend',clean);
+  const script=document.createElement('script');script.src='/_vercel/insights/script.js';script.defer=true;script.dataset.grTraffic='';document.head.append(script);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
