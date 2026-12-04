@@ -255,3 +255,6 @@ html[data-book-cover=none] #epReader #epStage #epPaper{border-color:#b2a898;box-
 #epReader #epPanel{--ink:var(--ed-ink);--fg:var(--ed-ink);--bar:var(--paper);--bb:var(--paper);--sf:var(--surface-raised);--bd:var(--rule);--ac:var(--accent)}
 
 #epReader :is(button,input,select,textarea){transition-property:transform!important}
+
+#epReader #epPanel.ep-menu-panel{width:min(520px,calc(100% - 32px))}
+#epReader .ep-menu-grid button{border:1px solid var(--rule);background:var(--surface-raised)}
