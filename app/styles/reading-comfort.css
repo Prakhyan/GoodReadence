@@ -101,3 +101,69 @@ html[data-appearance=dark] .gr-dialog{--surface:#19151f;--surface-raised:#261f30
 #book.one .folded-stack::before{content:'';position:absolute;inset:1px auto 0 0;width:2px;border-radius:inherit;background:var(--cover-colour,#27242d);box-shadow:1px 0 1px #fff4}
 html[data-book-cover=none] #book.one .folded-stack::before{display:none}
 @media(max-width:700px){#book.one{--fold-max:20px}}
+/* EPUB uses the same desk, paper and compact bottom controls as the PDF room. */
+#epReader.ep-reading-room{background:var(--paper)!important;color:var(--ed-ink)!important;overflow:hidden;gap:0}
+#epReader #epStage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;padding:22px 24px 14px;overflow:hidden;box-sizing:border-box;background:radial-gradient(ellipse at center,#f7f6f2,#e8eceb)}
+#epReader #epStage #epScroll{flex:none;width:100%!important;max-width:none!important;height:100%;min-height:0;margin:0!important;box-sizing:border-box;padding:0!important;border:0;border-radius:0;box-shadow:none;background-image:none!important;scrollbar-width:thin;scrollbar-color:#92829c transparent;isolation:isolate}
+#epReader #epStage #epScroll.ep-paged{overflow:hidden;display:block;position:relative}
+#epReader #epStage #epScroll:not(.ep-paged){overflow-y:auto}
+
+#epReader #epText{font-weight:400;text-align:left;letter-spacing:normal;text-wrap:pretty;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+#epReader #epScroll.ep-paged #epText{height:100%;column-rule:0;column-gap:52px;column-fill:auto}
+#epReader #epText p{margin:0 0 .8em;orphans:2;widows:2;line-height:inherit}
+#epReader #epText p[data-kind^=h]{font-family:Georgia,serif;font-size:1.4em;font-weight:400;text-align:center;margin:1em 0 1.5em;break-after:avoid;line-height:1.3}
+#epReader #epText p[data-kind=blockquote]{padding-inline:1em;font-style:italic}
+#epReader #epText p[data-kind=li]{padding-left:1em}
+#epReader #epText p[data-kind=pre]{white-space:pre-wrap;font-family:monospace;font-size:.85em}
+#epReader #epText mark{background:#e8cc7e88;color:inherit;border-radius:2px}
+#epReader #epToolbar{flex:none;display:flex;flex-direction:column;gap:8px;max-height:none;overflow:visible;width:min(1080px,calc(100% - 32px));padding:10px 14px;margin:8px auto 12px;border:1px solid var(--rule);border-radius:22px;background:var(--paper);box-shadow:0 8px 28px #00000018;color:var(--ed-ink);box-sizing:border-box;backdrop-filter:none}
+#epReader #epToolbar[hidden],#epReader .epControls[hidden]{display:none!important}
+#epReader .ep-navigation{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+#epReader #epToolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;font-size:12px;border:1px solid var(--rule)!important;border-radius:10px!important;background:var(--surface-raised)!important;color:var(--ed-ink)!important;box-shadow:none;white-space:nowrap}
+#epReader #epToolbar button:disabled{opacity:.35}
+#epReader #epToolbar :is(#epHome,#epBookmark,#epMarks,#epFull){padding:7px;width:38px;flex:none}
+#epToolbar svg{width:21px;height:21px}
+#epReader .ep-position-context{flex:1;min-width:0;display:grid;justify-items:center;gap:3px}
+#epReader #epChapter{width:100%;max-width:360px;font-size:12px;padding:5px 22px 5px 8px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;text-align:center;text-align-last:center;background:var(--paper)!important;color:var(--ed-ink)!important;border:0!important}
+#epReader #epPosition{font:10px var(--face-number);color:var(--quiet);white-space:nowrap}
+#epReader #epReadingTools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:8px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+#epReader #epReadingTools label{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--quiet)}
+#epReader #epReadingTools select{min-width:0;width:100px;max-width:160px;padding:7px 20px 7px 8px;font-size:12px;text-align:center;text-align-last:center;background:var(--paper)!important;color:var(--ed-ink)!important}
+#epReader #epToolbarHandle{flex:none;margin:0 auto -4px;min-height:22px;width:46px;padding:0;border:1px solid var(--rule);border-radius:10px 10px 0 0;background:var(--paper);color:var(--ed-ink);opacity:.38;z-index:2}
+#epReader #epToolbarHandle:hover,#epReader #epToolbarHandle:focus-visible,#epReader:has(#epToolbar:hover) #epToolbarHandle{opacity:1}
+#epReader #epPanel{flex:none;position:relative;width:min(720px,calc(100% - 32px));max-height:38dvh;overflow:auto;margin:10px auto;padding:18px;border:1px solid var(--rule);border-radius:18px;background:var(--paper)!important;color:var(--ed-ink)!important;box-sizing:border-box}
+#epReader #epPanel textarea{width:100%;min-height:100px;box-sizing:border-box;padding:12px;border:1px solid var(--rule);border-radius:10px;background:var(--surface-raised);color:var(--ed-ink);font:14px/1.6 var(--face-ui)}
+#epReader #epPanel .ep-panel-close{margin:0 0 10px auto;display:block}
+#epReader #epPanel>label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:12px}
+#epReader #epBookmark[aria-pressed=true]{background:var(--ed-ink)!important;color:var(--paper)!important}
+#epReader[data-ep-theme=oled] #epStage #epScroll{--ep-paper:#000;--ep-text:#e7e4e9;border-color:#45404a;background-image:none}
+#epReader[data-ep-theme=amber] #epStage #epScroll{--ep-paper:#241a10;--ep-text:#f3cf92;background-image:none;border-color:#756044}
+@media(max-width:700px){#epReader #epStage{padding:14px 10px 10px}#epReader #epScroll.ep-paged #epText{column-gap:28px}#epReader #epToolbar{width:calc(100% - 16px);margin:6px auto calc(8px + env(safe-area-inset-bottom,0px));padding:8px;gap:6px;border-radius:18px}#epReader .ep-navigation{gap:3px}#epReader #epToolbar :is(#epHome,#epBookmark,#epMarks,#epFull){width:30px;padding:5px}#epReader #epToolbar :is(#epPrev,#epNext){padding:5px 7px;min-width:25px}#epReader #epReadingTools{padding:6px;gap:5px}#epReader #epReadingTools label{flex:1 1 42%;justify-content:space-between}#epReader #epReadingTools select{width:calc(100% - 34px);max-width:none}#epReader #epReadingTools button{flex:1 1 auto;padding:7px 8px;font-size:11px}#epReader #epPosition{font-size:9px}#epReader #epPanel{max-height:34dvh;padding:14px}#epReader #epText p[data-kind^=h]{font-size:1.25em;margin:.5em 0 1em}}
+@media(prefers-reduced-motion:reduce){#epReader *{scroll-behavior:auto!important}}
+
+
+#epReader #epStage[data-desk=wood]{background:repeating-linear-gradient(2deg,#7c5e4c 0 2px,#81624d 2px 7px,#85664f 7px 35px)}
+#epReader #epStage[data-desk=studio]{background:radial-gradient(ellipse at 50% 40%,#35303d,#17141d)}
+#epReader #epStage[data-desk=parchment]{background:radial-gradient(ellipse at 45% 35%,#f0e1c6,#d3bf9f)}
+#epReader #epStage[data-desk=matte]{background:#77717d}
+
+#epReader #epStage[data-desk=wood],#epReader #epStage[data-desk=walnut]{background:linear-gradient(100deg,#0005,transparent 35%,#fff1 65%,#0004),repeating-linear-gradient(91deg,#342218 0,#593c28 2px,#614530 5px,#49301f 9px,#6c4b31 15px,#4a3222 26px,#57402e 33px);box-shadow:inset 0 0 150px #0007}
+#epReader #epStage[data-desk=oak]{background:linear-gradient(110deg,#0002,transparent,#fff2),repeating-linear-gradient(89deg,#aa8456 0,#c6a270 3px,#b49465 7px,#d0b080 12px,#b18d5e 20px);box-shadow:inset 0 0 130px #36271366}
+#epReader #epStage[data-desk=linen]{background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#0001 0 1px,transparent 1px 4px),radial-gradient(ellipse,#c3b7a7,#8f8274)}
+#epReader #epStage[data-desk=slate]{background:linear-gradient(120deg,#ffffff08,transparent 40%,#0003),repeating-linear-gradient(162deg,#373b40 0,#42474c 1px,#393d42 4px,#3d4146 9px);box-shadow:inset 0 0 180px #0007}
+#epReader #epStage[data-desk=marble]{background:linear-gradient(129deg,transparent 35%,#aaa5a433 35.4%,transparent 36%,transparent 65%,#a09c9c33 66%,transparent 67%),linear-gradient(55deg,#e8e4df,#faf7f2 45%,#d4d0cb)}
+#epReader #epStage[data-desk=leather]{background:radial-gradient(ellipse at 40% 35%,#644039,#2c1918);box-shadow:inset 0 0 180px #0007}
+#epReader #epStage[data-desk=midnight]{background:radial-gradient(ellipse at 50% 35%,#343041,#0e0c14);box-shadow:inset 0 0 150px #0005}
+
+#epReader #epStage[data-desk=wood],#epReader #epStage[data-desk=walnut]{background:linear-gradient(110deg,#0005,transparent 40%,#0003),url('/textures/walnut.jpg') center/cover}
+#epReader #epStage[data-desk=oak]{background:linear-gradient(110deg,#0002,transparent,#fff1),url('/textures/oak.jpg') center/cover}
+/* Clip reflow columns inside the paper's text area, never across its margins. */
+#epReader #epStage #epPaper{position:relative;width:min(100%,1120px);height:100%;min-height:0;max-height:100%;box-sizing:border-box;padding:32px var(--ep-padding,6%);background:var(--ep-paper,#f5f0e5);border:1px solid #655165;border-radius:3px 5px 5px 3px;box-shadow:0 3px 0 #b2a898,0 6px 0 #58445f,0 12px 24px #21162828,inset 9px 0 12px -12px #49363380}
+
+#epReader[data-ep-view=dual] #epPaper::after{content:'';position:absolute;inset:0 auto 0 50%;width:48px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#3e2c1f12 45%,#3e2c1f23 50%,#fff8 53%,transparent);pointer-events:none}
+#epReader[data-ep-view=single] #epPaper{max-width:min(620px,calc((100dvh - 170px)*.76))}
+#epReader[data-ep-view=scroll] #epPaper{max-width:850px}
+#epReader[data-ep-theme=oled] #epPaper{--ep-paper:#000!important;border-color:#45404a}
+#epReader[data-ep-theme=amber] #epPaper{--ep-paper:#241a10!important;border-color:#756044}
+#epReader:is([data-ep-theme=oled],[data-ep-theme=amber]) #epPaper::after{opacity:.2}
+@media(max-width:700px){#epReader #epStage #epPaper{padding:24px var(--ep-padding,6%)}#epReader[data-ep-view=single] #epPaper{max-width:none}#epReader #epPaper::after{display:none}}

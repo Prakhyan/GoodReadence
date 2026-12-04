@@ -41,3 +41,9 @@ node scripts/check-storage-care.cjs
 node scripts/check-large-local-files.cjs
 node scripts/check-portability.cjs
 ```
+
+## EPUB reading room
+
+EPUB reading uses the same paper-and-desk presentation and rounded bottom-toolbox design as the PDF reader. Single, Dual and Scroll layouts retain adjustable type, imported fonts, highlights and saved reading positions. The phone layout defaults to one page; larger screens default to two. Margin notes, bookmark return/toggle, lookup, sound and narration remain available from the reading controls.
+
+Only the current section enters the text layout. Pagination clips the text area inside the paper margins; it does not convert books into page images. The EPUB-specific browser check verifies complete word coverage, bookmark return, local note persistence and responsive reflow: `npm run test:reader:epub`.

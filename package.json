@@ -1,6 +1,6 @@
 {
   "name": "goodreadence",
-  "version": "1.8.8",
+  "version": "1.8.9",
   "private": true,
   "description": "A private PDF and EPUB reading room with tactile page turns, 5,000 classics, notes and offline reading.",
   "scripts": {
@@ -36,7 +36,8 @@
     "test:reader:lighting": "node scripts/check-turn-lighting.cjs",
     "test:reader:appearance": "node scripts/check-reader-contrast-bounds.cjs",
     "test:reader:single": "node scripts/check-single-fold.cjs",
-    "test:project": "node scripts/check-project-layout.cjs"
+    "test:project": "node scripts/check-project-layout.cjs",
+    "test:reader:epub": "node scripts/check-epub-room.cjs"
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
