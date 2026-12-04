@@ -6,7 +6,7 @@ function fixture(){
  return zipSync(Object.fromEntries(Object.entries(files).map(([name,text])=>[name,strToU8(text)])),{level:0});
 }
 (async()=>{const browser=await chromium.launch({headless:true,channel:'msedge'});try{
- for(const width of [320,390,768,1280]){
+ for(const width of [320,390,768,1280,1920]){
   const context=await browser.newContext({viewport:{width,height:844},isMobile:width<700,hasTouch:width<700,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/index.html?library=1');await page.waitForFunction(()=>window.GRWorkspaceHost);
   await page.evaluate(async bytes=>{const file=new File([new Uint8Array(bytes)],'Reflow.epub',{type:'application/epub+zip'}),pub=await readEpub(file);await storeBook(file,{id:'reflow-check',name:pub.title,format:'epub',n:pub.chapters.length,last:0,ts:Date.now()});await loadLib();await openBook(lib.find(b=>b.id==='reflow-check'))},Array.from(fixture()));
@@ -25,7 +25,7 @@ function fixture(){
   await page.locator('#epNotes').click();await page.getByLabel('Your EPUB note').fill('A private note — café 中文.');await page.getByRole('button',{name:'Save note',exact:true}).click();
   await page.locator('#epType').click();await page.getByLabel('Reading theme',{exact:true}).selectOption('oled');await page.getByRole('button',{name:'Done',exact:true}).click();assert.equal(await page.locator('#epScroll').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
   await page.locator('#epReadingView').selectOption('scroll');assert(await page.locator('#epScroll').evaluate(e=>e.scrollHeight>e.clientHeight));await page.locator('#epReadingView').selectOption('single');
-  await page.locator('#epDesk').selectOption('walnut');await page.locator('#epToolbarHandle').click();assert(await page.locator('#epToolbar').isHidden());await page.locator('#epToolbarHandle').click();await page.locator('#epHome').click();
+  await page.locator('#epType').click();await page.locator('#epPanel .ep-type-controls label').filter({hasText:'Side margins'}).locator('select').selectOption('14');await page.getByRole('button',{name:'Done',exact:true}).click();assert(await page.locator('#epText').evaluate(e=>e.clientWidth>150));await page.locator('#epDesk').selectOption('walnut');await page.locator('#epToolbarHandle').click();assert(await page.locator('#epToolbar').isHidden());await page.locator('#epToolbarHandle').click();await page.locator('#epHome').click();
   await page.reload();await page.waitForFunction(()=>typeof lib!=='undefined'&&lib.length>0);await page.evaluate(()=>openBook(lib.find(b=>b.id==='reflow-check')));await page.locator('#epReader').waitFor({state:'visible'});assert.equal(await page.locator('#epReadingView').inputValue(),'single');assert.equal(await page.locator('#epDesk').inputValue(),'walnut');await page.locator('#epNotes').click();assert.equal(await page.getByLabel('Your EPUB note').inputValue(),'A private note — café 中文.');
   assert.deepEqual(errors,[]);await context.close();console.log('PASS '+width+'px: all 990 words reachable, page/chapter navigation, bookmark return/toggle, Unicode notes, scroll/single/dual layouts, themes, desk and reload persistence.');
  }
