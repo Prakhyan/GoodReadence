@@ -265,3 +265,10 @@ html[data-book-cover=none] #epReader #epStage #epPaper{border-color:#b2a898;box-
 #epReader .ep-pages-grid .ep-page-preview{width:100%;height:auto;display:block;border:1px solid var(--rule);background:var(--ep-turn-paper,#fbf8f2)}
 #epReader .ep-pages-grid strong{font:12px var(--face-number)}
 @media(max-width:700px){#epReader .ep-pages-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Match the browser text and turn raster: no synthetic hyphens appear or vanish. */
+#epReader #epText{hyphens:none}
+.ep-note-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ep-note-actions button{min-height:40px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-raised)}
+@media(max-width:540px){#readerTools button,#epReadingTools button{min-height:40px!important}#readerTools,#epReadingTools{gap:6px!important}#readerTools label,#epReadingTools label{min-height:38px}}
+
+.ep-mark-row{display:flex;align-items:center;gap:8px;margin:8px 0}.ep-mark-row>button:first-child{flex:1;min-width:0;text-align:left}.ep-mark-row>button{min-height:40px;padding:8px;border:1px solid var(--rule);background:var(--surface-raised);border-radius:8px}

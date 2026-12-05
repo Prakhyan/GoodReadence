@@ -76,5 +76,6 @@ html{scroll-behavior:smooth}
 
 #appearanceToggle{position:relative}
 #appearanceToggle .appearance-outgoing{position:absolute;left:50%;top:50%;margin-left:-10px;margin-top:-10px;pointer-events:none}
-.shelf-book-art{display:none}
-@media(max-width:700px){.cover-stage>.volume{display:none}.cover-stage>.shelf-book-art{display:grid;position:relative;place-items:center;width:100%;height:230px;min-height:230px;margin:0;opacity:1;animation:none}.cover-stage .intro-book{width:128px;animation:none}.cover-stage .intro-book-front{background:linear-gradient(145deg,#6e548d,#32233f);transform:translate(-14px,-4px) rotate(-7deg)}.cover-stage .intro-book-back{background:#ae9a83;transform:translate(12px,5px) rotate(10deg)}}
+
+
+.cover-stage>.shelf-book-art{display:none!important}.cover-stage>.volume{display:block!important}.cover-stage .volume-front>span{display:none!important}
