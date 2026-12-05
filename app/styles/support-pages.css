@@ -21,3 +21,10 @@ html:has(main.support-page),body:has(main.support-page){background:radial-gradie
 html[data-appearance=dark]:has(main.support-page),html[data-appearance=dark] body:has(main.support-page){background:radial-gradient(ellipse at 85% 15%,#62468628,transparent 45%),#14121b}
 
 .contact-letter .letter-ornament{width:72px;height:72px;object-fit:contain;opacity:.14;pointer-events:none}
+
+main.support-page .faq-toggle{font-size:0;position:relative;transform:none!important}
+main.support-page .faq-toggle::before,main.support-page .faq-toggle::after{content:'';position:absolute;left:50%;top:50%;background:currentColor;border-radius:1px;transition:transform .22s ease,opacity .22s ease}
+main.support-page .faq-toggle::before{width:10px;height:1.5px;transform:translate(-50%,-50%)}
+main.support-page .faq-toggle::after{width:1.5px;height:10px;transform:translate(-50%,-50%) scaleY(1)}
+main.support-page details[open] .faq-toggle::after{transform:translate(-50%,-50%) scaleY(0);opacity:0}
+@media(prefers-reduced-motion:reduce){main.support-page .faq-toggle::before,main.support-page .faq-toggle::after{transition:none}}

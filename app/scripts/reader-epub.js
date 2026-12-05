@@ -187,7 +187,7 @@ function showEpub(entry,publication){
   }
   dialog.addEventListener('close',()=>{pendingStep=0;clearTurn()},{once:true});
   $('#epScrub').oninput=()=>{pendingStep=0;clearTurn();scroll.scrollLeft=+$('#epScrub').value*stride();captureAnchor();paintNav();saveEntry()};
-  for(const [id,delta]of [['epZoomOut',-1],['epZoomIn',1]])$('#'+id).onclick=()=>{captureAnchor();style.size=Math.max(12,Math.min(48,(style.size||18)+delta));styleText();requestAnimationFrame(restoreAnchor);saveEntry()};
+  for(const [id,delta]of [['epZoomOut',-1],['epZoomIn',1]])GRHoldStep($('#'+id),()=>{captureAnchor();const percent=Math.max(67,Math.min(267,Math.round((style.size||18)/18*100)+delta));style.size=Math.max(12,Math.min(48,18*percent/100));styleText();requestAnimationFrame(restoreAnchor);clearTimeout(saveTimer);saveTimer=setTimeout(saveEntry,300)});dialog.addEventListener('close',()=>{for(const id of ['epZoomOut','epZoomIn'])$('#'+id)._holdStop?.()},{once:true});
   $('#epPrev').onclick=()=>step(-1);$('#epNext').onclick=()=>step(1);
   let panelTrigger=null,borrowedStats=null,searchTimer,pagePreviews;
   function returnStats(){if(borrowedStats){const {node,placeholder,css,hidden}=borrowedStats;node.hidden=hidden;node.style.cssText=css;placeholder.replaceWith(node);borrowedStats=null}}
