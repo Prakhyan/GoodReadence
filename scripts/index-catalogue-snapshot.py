@@ -1,10 +1,11 @@
+import os
 """Read the official archive without extracting arbitrary paths or links."""
 import json,re,tarfile
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'research/expansion-50000'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/os.environ.get('CATALOGUE_REVIEW_DIR','research/expansion-50000')
 ids={b['id']for b in json.loads((OUT/'candidates.json').read_text(encoding='utf8'))};ids.update(b['id']for b in json.loads((OUT/'baseline.json').read_text(encoding='utf8')))
 folder=OUT/'rdf';folder.mkdir(exist_ok=True);scanned=written=0
-with tarfile.open(OUT/'rdf-files.tar.bz2',mode='r|bz2')as archive:
+with tarfile.open(ROOT/os.environ.get('CATALOGUE_SNAPSHOT_DIR','research/expansion-50000')/'rdf-files.tar.bz2',mode='r|bz2')as archive:
     for entry in archive:
         match=re.search(r'(?:^|/)pg(\d+)\.rdf$',entry.name)
         if not match or not entry.isfile():continue

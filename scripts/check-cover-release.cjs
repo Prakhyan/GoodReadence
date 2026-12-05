@@ -1,6 +1,6 @@
 const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),vm=require('vm'),{check}=require('./catalogue-approval.cjs');
 const books=JSON.parse(fs.readFileSync('public-books/catalog.json')),report=JSON.parse(fs.readFileSync('docs/cover-rights-review.json')),presentation=require('../app/scripts/public-cover.js');
-check(books);assert.equal(books.length,5000);let bytes=0;const records=new Map(report.records.map(r=>[r.id,r]));
+check(books);assert.equal(books.length,Number(process.env.EXPECTED_CATALOGUE_SIZE)||10000);let bytes=0;const records=new Map(report.records.map(r=>[r.id,r]));
 for(const b of books){
  assert(!b.coverDesignVersion,'Collection artwork must remain separate from source-cover provenance');
  const markup=presentation.markup(b,{defer:true});

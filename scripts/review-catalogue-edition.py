@@ -1,3 +1,4 @@
+import os
 """Persistent, inert source reviewer. JSON-lines requests; no website writes."""
 import csv,gzip,hashlib,json,posixpath,re,sys,unicodedata,zipfile
 from io import BytesIO
@@ -6,12 +7,22 @@ from urllib.parse import unquote,urlparse
 from lxml import etree
 from fontTools.ttLib import TTFont
 
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'research/expansion-50000'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/os.environ.get('CATALOGUE_REVIEW_DIR','research/expansion-50000')
 PARSER=etree.XMLParser(resolve_entities=False,no_network=True)
 def normal(s):return re.sub(r'[^\w]', '',unicodedata.normalize('NFKD',s).casefold())
 def namekey(s):
     s=re.sub(r'\b(sir|lord|lady|count|baron|dr|rev|junior|jr)\b\.?','',s,flags=re.I)
     return ''.join(sorted(re.findall(r'\w+',unicodedata.normalize('NFKD',s).casefold())))
+
+def same_initials(short,full):
+    # Resolve initials only against this edition's already dated contributors.
+    tokens=lambda s:re.findall(r'[^\W\d_]+',unicodedata.normalize('NFKD',re.sub(r'\([^)]*\)','',s)).casefold())
+    a,b=tokens(short),tokens(full)
+    if len(a)!=len(b)or not any(len(t)>1 for t in a):return False
+    for token in [t for t in a if len(t)>1]:
+        if token not in b:return False
+        b.remove(token)
+    return sorted(t[0]for t in a if len(t)==1)==sorted(t[0]for t in b)
 def values(node,name):return [x for x in node.xpath('//*[local-name()="'+name+'"]//text()')if x.strip()]
 AUTHORITY={}
 for row in csv.DictReader(gzip.open(OUT/'pg_catalog.csv.gz','rt',encoding='utf8')):
@@ -34,12 +45,12 @@ def metadata(request):
     b=dict(request['candidate']);doc=etree.fromstring(Path(request['rdf']).read_bytes(),PARSER)
     rights=' '.join(values(doc,'rights'));assert 'Public domain in the USA'in rights,'Source permission is not public domain in the USA'
     assert doc.xpath('//*[local-name()="Work"]/*[local-name()="license"]/@*[local-name()="resource"]')==['https://creativecommons.org/publicdomain/zero/1.0/'],'Unreviewed metadata licence'
-    title=' '.join(values(doc,'title')[0].split());assert normal(title)==normal(b['title']),'Title changed since catalogue snapshot'
+    title=re.sub(r'\s*:\s*\$b\s*', ': ', ' '.join(values(doc,'title')[0].split()));assert normal(title)==normal(b['title']) or normal(title.split(':')[0])==normal(b['title']),'Title changed since catalogue snapshot'
     contributors=[];agents=doc.xpath('//*[local-name()="agent"]');assert agents,'No identified creative contributor'
     for agent in agents:
         names=agent.xpath('./*[local-name()="name"]/text()');deaths=agent.xpath('./*[local-name()="deathdate"]/text()')
         assert names and deaths and len(set(deaths))==1 and re.fullmatch(r'-?\d+',deaths[0]),'Unknown contributor dates'
-        death=int(deaths[0]);assert death<=1900,'Contributor died after the new-edition cutoff'
+        death=int(deaths[0]);assert death<=1945,'Contributor died after the new-edition cutoff'
         contributors.append({'name':names[0],'death':death,'aliases':agent.xpath('./*[local-name()="alias"]/text()'),'role':etree.QName(agent.getparent()).localname,'source':'https://www.gutenberg.org/ebooks/'+str(b['id'])+'.rdf'})
     creators=doc.xpath('//*[local-name()="creator"]/*[local-name()="agent"]');assert creators,'Unresolved source author'
     main=creators[0];name=main.xpath('./*[local-name()="name"]/text()')[0];b['author']=display(name)
@@ -57,7 +68,7 @@ def metadata(request):
     subject='; '.join(b['subjects'][:3]);fallback=title+' by '+b['author']+'. A complete historical edition catalogued under '+subject+'.'
     description=' '.join(intro)if sum(map(len,intro))>=80 else fallback
     # Long summaries stay in More Info; cards keep a whole-sentence introduction.
-    b.update(title=title,sourceTitle=title,description=description,longDescription='Source subjects: '+subject+'.',rating=None,year='',source='https://www.gutenberg.org/ebooks/'+str(b['id']),mirror='https://gutenberg.pglaf.org/cache/epub/'+str(b['id'])+'/pg'+str(b['id'])+'.epub',rights='Source edition: public domain in the United States. Named creative contributors screened for India, UK and EU; original licence retained.',rightsReview={'source':'https://www.gutenberg.org/ebooks/'+str(b['id'])+'.rdf','checked':'2026-11-26','markets':['India','US','UK','EU'],'listedContributors':contributors,'policy':'Explicit US public-domain source. Every named creative contributor has a resolved death year no later than 1900. Complete edition and original credits reviewed; not a worldwide legal certification.','metadataLicense':'https://creativecommons.org/publicdomain/zero/1.0/'})
+    b.update(title=title,sourceTitle=title,description=description,longDescription='Source subjects: '+subject+'.',rating=None,year='',source='https://www.gutenberg.org/ebooks/'+str(b['id']),mirror='https://gutenberg.pglaf.org/cache/epub/'+str(b['id'])+'/pg'+str(b['id'])+'.epub',rights='Source edition: public domain in the United States. Named creative contributors screened for India, UK and EU; original licence retained.',rightsReview={'source':'https://www.gutenberg.org/ebooks/'+str(b['id'])+'.rdf','checked':os.environ.get('CATALOGUE_REVIEW_DATE','2026-12-06'),'markets':['India','US','UK','EU'],'listedContributors':contributors,'policy':'Explicit US public-domain source. Every named creative contributor has a resolved death year no later than 1945. Complete edition and original credits reviewed; not a worldwide legal certification.','metadataLicense':'https://creativecommons.org/publicdomain/zero/1.0/'})
     return b
 def edition(request):
     b=request['book'];raw=Path(request['epub']).read_bytes();assert 0<len(raw)<=32*1024*1024,'Source exceeds supported download size'
@@ -74,7 +85,9 @@ def edition(request):
         for name in actual_names:
             if re.match(r'^(Producer|Digitizer):',name,re.I):continue
             if namekey(name)not in known:
-                dates=AUTHORITY.get(namekey(name),set());assert len(dates)==1 and max(dates)<=1900,'Unresolved source contributor: '+name
+                matches={(c['name'],c['death'])for c in b['rightsReview']['listedContributors']if any(same_initials(name,v)for v in [c['name']]+c.get('aliases',[]))}
+                if len(matches)==1:continue
+                dates=AUTHORITY.get(namekey(name),set());assert len(dates)==1 and max(dates)<=1945,'Unresolved source contributor: '+name
                 b['rightsReview']['listedContributors'].append({'name':name,'death':next(iter(dates)),'source':'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz'})
         manifest={i.get('id'):i for i in pkg.xpath('//*[local-name()="manifest"]/*[local-name()="item"]')};refs=pkg.xpath('//*[local-name()="spine"]/*[local-name()="itemref"]');assert refs,'Empty reading order'
         content=[];section_paths=[];referenced_images=set()

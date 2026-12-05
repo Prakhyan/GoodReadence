@@ -1,8 +1,9 @@
+import os
 """Inventory genuine source candidates; this does not approve or publish books."""
 import collections, csv, gzip, json, re, unicodedata
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'research/expansion-50000'
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/os.environ.get('CATALOGUE_REVIEW_DIR','research/expansion-50000')
 def normal(value):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD',value).encode('ascii','ignore').decode().lower())
 def title_key(value):
@@ -40,7 +41,7 @@ def main():
         if not row['Authors'] or re.search(r'\b(?:unknown|anonymous|various)\b',row['Authors'],re.I):held['unresolved author']+=1;continue
         agents=row['Authors'].split('; ')
         deaths=[re.search(r',\s*-?\d{1,4}\??\s*-\s*(-?\d{1,4})\b',name)for name in agents]
-        if not all(deaths)or any(int(d[1])>1900 for d in deaths):held['missing or later contributor date']+=1;continue
+        if not all(deaths)or any(int(d[1])>1945 for d in deaths):held['missing or later contributor date']+=1;continue
         if re.search(r'\b(?:volumes?|vol\.|part\s+[ivxlcdm\d]+|book\s+[ivxlcdm\d]+|abridged|selections|retold|epitome|magazine|periodical|journal|number\s+\d+)\b',title,re.I):held['partial, periodical or adapted edition']+=1;continue
         key=title_key(title)+':'+author_key(author)
         if key in known or key in seen:held['duplicate work']+=1;continue
@@ -55,6 +56,6 @@ def main():
             for key in keys[:]:
                 if groups[key]:ordered.append(groups[key].pop(0))
                 if not groups[key]:keys.remove(key)
-    report={'sourceRecords':len(rows),'potentialCandidates':len(ordered),'languages':dict(collections.Counter(b['language']for b in ordered)),'preScreenHolds':dict(held),'policy':'Candidates only. All listed contributors must be dated no later than 1900; actual source permissions, credits, complete reading order, images, supported glyphs and duplicates still require review.'}
+    report={'sourceRecords':len(rows),'potentialCandidates':len(ordered),'languages':dict(collections.Counter(b['language']for b in ordered)),'preScreenHolds':dict(held),'policy':'Candidates only. All listed contributors must be dated no later than 1945; actual source permissions, credits, complete reading order, images, supported glyphs and duplicates still require review.'}
     (OUT/'candidates.json').write_text(json.dumps(ordered,ensure_ascii=False),encoding='utf8');(OUT/'inventory.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8');print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
