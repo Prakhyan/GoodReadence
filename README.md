@@ -21,7 +21,7 @@ EPUBs give you control of font, size, spacing and margins, including fonts you i
 
 | When you want to… | GoodReadence gives you… |
 | --- | --- |
-| Find something to read | **13,845 complete books across 30 genres and 18 languages**, searchable by title, author and genre, with covers, descriptions, author information and available reader ratings. |
+| Find something to read | **13,845 complete books across 33 genres and 18 languages**, searchable by title, author and genre, with covers, descriptions, author information and available reader ratings. |
 | Keep a passage | Highlights, freehand marks, bookmarks and margin notes, with search across saved notes and Markdown or text exports. |
 | Read without distractions | A quiet toolbar, optional ambience, device read aloud and flexible reading views. |
 | Build a reading habit | Daily goals, active reading time, history and progress charts. |
