@@ -89,7 +89,7 @@
     path.setAttribute('fill', 'none');
     path.setAttribute('stroke', stroke.colour);
     path.setAttribute('stroke-width', String(stroke.width * 1000));
-    path.setAttribute('stroke-opacity', '.38');
+    path.setAttribute('stroke-opacity', '1');
     path.setAttribute('stroke-linecap', 'round');
     path.setAttribute('stroke-linejoin', 'round');
     layer.append(path);

@@ -115,7 +115,7 @@ html[data-book-cover=none] #book.one .folded-stack::before{display:none}
 #epReader #epText p[data-kind=blockquote]{padding-inline:1em;font-style:italic}
 #epReader #epText p[data-kind=li]{padding-left:1em}
 #epReader #epText p[data-kind=pre]{white-space:pre-wrap;font-family:monospace;font-size:.85em}
-#epReader #epText mark{background:#e8cc7e88;color:inherit;border-radius:2px}
+#epReader #epText mark{background:#e8cc7e4d;color:inherit;border-radius:2px}
 #epReader #epToolbar{flex:none;display:flex;flex-direction:column;gap:8px;max-height:none;overflow:visible;width:min(1080px,calc(100% - 32px));padding:10px 14px;margin:8px auto 12px;border:1px solid var(--rule);border-radius:22px;background:var(--paper);box-shadow:0 8px 28px #00000018;color:var(--ed-ink);box-sizing:border-box;backdrop-filter:none}
 #epReader #epToolbar[hidden],#epReader .epControls[hidden]{display:none!important}
 #epReader .ep-navigation{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
@@ -272,3 +272,14 @@ html[data-book-cover=none] #epReader #epStage #epPaper{border-color:#b2a898;box-
 @media(max-width:540px){#readerTools button,#epReadingTools button{min-height:40px!important}#readerTools,#epReadingTools{gap:6px!important}#readerTools label,#epReadingTools label{min-height:38px}}
 
 .ep-mark-row{display:flex;align-items:center;gap:8px;margin:8px 0}.ep-mark-row>button:first-child{flex:1;min-width:0;text-align:left}.ep-mark-row>button{min-height:40px;padding:8px;border:1px solid var(--rule);background:var(--surface-raised);border-radius:8px}
+
+/* Composite the whole highlight layer, so saved and overlapping marks stay translucent. */
+#book .hl,#continuous .hl{opacity:.28;mix-blend-mode:multiply}
+#book .hl i,#continuous .hl i{mix-blend-mode:normal}
+/* Paint samples keep their actual colours when general button themes change. */
+#bar #annotationPanel #inkColours .ink-colour{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;background:var(--swatch)!important;border:2px solid #29252c55!important;border-radius:50%!important}
+#bar #annotationPanel #inkColours .ink-colour[aria-pressed=true]{outline:2px solid var(--ed-ink);outline-offset:3px}
+#bar #annotationPanel #inkColours .ink-colour[aria-pressed=true]::after{content:'';position:absolute;left:16px;top:11px;width:7px;height:13px;border:solid #29252c;border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+#book .ink-layer,#continuous .ink-layer{opacity:.3;mix-blend-mode:multiply}
+#bar #annotationPanel .annotation-modes button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,var(--paper))!important;border-color:var(--accent)!important}
