@@ -19,5 +19,5 @@
 #epReader[data-ep-marking]:not([data-ep-marking=""]) .ep-mark-layer{pointer-events:auto;touch-action:none;cursor:crosshair}
 #epReader[data-ep-theme=oled] .ep-mark-layer,#epReader[data-ep-theme=midnight] .ep-mark-layer,#epReader[data-ep-theme=amber] .ep-mark-layer{mix-blend-mode:screen}
 #epReader[data-turning=true] .ep-mark-layer{visibility:hidden}
-#bar #annotationToggle[aria-pressed=true],#epReader #epHighlight[aria-pressed=true]{border-color:var(--accent)}
+#bar #readerTools #annotationToggle[aria-pressed=true],#epReader #epReadingTools #epHighlight[aria-pressed=true]{background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
 @media(max-width:700px){#epReader #epAnnotationPanel{bottom:calc(100% + 6px);max-height:55dvh;padding:12px}}

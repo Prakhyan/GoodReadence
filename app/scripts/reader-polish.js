@@ -37,6 +37,8 @@
   const originalBox=box.onclick;box.onclick=()=>{originalBox();colours.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mkc)))};
 
   const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-pressed','false');if(window.freehandActive)draw.click();if(mk)box.click();if(er)eraser.click()};
+  toggle.setAttribute('aria-pressed','false');
+  modes.addEventListener('click',()=>toggle.setAttribute('aria-pressed',String(!!(mk||er||window.freehandActive))));
   toggle.onclick=()=>{if(!panel.hidden){close();return}window.GRMarking?.reveal(panel);panel.hidden=false;toggle.setAttribute('aria-expanded','true')};
   eraser.addEventListener('click',()=>{if(er){toggle.setAttribute('aria-pressed','true');window.GRMarking?.tuck(panel,toggle)}});
   document.querySelector('#annotationClose').onclick=close;
