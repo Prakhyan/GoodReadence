@@ -15,7 +15,7 @@ function check(books,evidence={}){
   assert(!urls.has(b.delivery.url),'Duplicate source download URL');urls.set(b.delivery.url,b.id);
   const proof=records.get(b.id);assert(proof?.accepted,'Edition requires a permission/completeness review: '+b.id);
   assert.equal(proof.editionFingerprint,fingerprint(b),'Edition changed after its review: '+b.id);assert(proof.spineSections>0&&proof.words>=100&&proof.sourceSha256,'Incomplete source proof: '+b.id);
-  if(proof.sourceTextSha256){assert(!textHashes.has(proof.sourceTextSha256),'Duplicate complete source text');textHashes.set(proof.sourceTextSha256,b.id)}
+  for(const hash of new Set([proof.sourceTextSha256,proof.bodyTextSha256].filter(Boolean))){assert(!textHashes.has(hash),'Duplicate complete source text');textHashes.set(hash,b.id)}
   for(const key of keys(proof.workIdentity||b.workIdentity||identify(b))){assert(!works.has(key)||works.get(key)===b.id,'Duplicate underlying work: '+b.id+' / '+works.get(key));works.set(key,b.id)}
  }
  return report;

@@ -1,7 +1,7 @@
 <p align="center"><img src="brand-mark.svg" width="88" alt="GoodReadence"></p>
 <h1 align="center">GoodReadence</h1>
 <p align="center"><strong>Good riddance to bad reads.</strong></p>
-<p align="center"><a href="https://goodreadence.vercel.app/">Open the app</a> · <a href="https://goodreadence.vercel.app/library.html">Browse 10,000 classics</a> · <a href="https://goodreadence.vercel.app/faq.html">Help & FAQ</a></p>
+<p align="center"><a href="https://goodreadence.vercel.app/">Open the app</a> · <a href="https://goodreadence.vercel.app/library.html">Browse 13,845 books</a> · <a href="https://goodreadence.vercel.app/faq.html">Help & FAQ</a></p>
 
 A good reader should make you want to stay with a book. **GoodReadence is a free, private reading room for PDFs and EPUBs**, built around crisp pages, tactile page turns and a shelf that remembers where you left off. Bring a book of your own, or find one in the public library. No GoodReadence account is needed.
 
@@ -21,7 +21,7 @@ EPUBs give you control of font, size, spacing and margins, including fonts you i
 
 | When you want to… | GoodReadence gives you… |
 | --- | --- |
-| Find something to read | **10,000 complete classics**, searchable by title, author and genre, with covers, descriptions, author information and available reader ratings. |
+| Find something to read | **13,845 complete books across 30 genres and 18 languages**, searchable by title, author and genre, with covers, descriptions, author information and available reader ratings. |
 | Keep a passage | Highlights, freehand marks, bookmarks and margin notes, with search across saved notes and Markdown or text exports. |
 | Read without distractions | A quiet toolbar, optional ambience, device read aloud and flexible reading views. |
 | Build a reading habit | Daily goals, active reading time, history and progress charts. |

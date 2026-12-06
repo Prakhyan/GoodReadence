@@ -14,3 +14,5 @@ jobs:
       - run: npm run check:vendor
       - run: npm run build:static
       - run: npm run test:project
+      - run: npm run test:library:10000
+      - run: npm run test:library:broad

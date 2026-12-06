@@ -10,6 +10,7 @@
 - [Public library](PUBLIC-LIBRARY.md): selection, rights screening, complete-PDF preparation and publication checks.
 - [Catalogue expansion](CATALOGUE-EXPANSION.md): reviewed batches, remote-only book sources and the open-licence expansion plan.
 - [The 10,000-book collection](LIBRARY-10000.md): the new reviewed expansion and preservation checks.
+- [Broader catalogue expansion](LIBRARY-BROAD-EXPANSION.md): multilingual selection, full-source browser opening checks and the latest addition manifest.
 - [The 5,000-book collection](LIBRARY-5000.md): the latest 3,000 additions and session-based discovery.
 - [Cloud setup](CLOUD-SETUP.md): TypeScript adapters, provider registration checklists, privacy boundaries, uploads and required live-account checks.
 - [Security review](SECURITY-REVIEW.md): implemented browser protections, validation and remaining limits.

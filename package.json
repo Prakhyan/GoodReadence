@@ -1,8 +1,8 @@
 {
   "name": "goodreadence",
-  "version": "1.8.15",
+  "version": "1.8.16",
   "private": true,
-  "description": "A private PDF and EPUB reading room with tactile page turns, 5,000 classics, notes and offline reading.",
+  "description": "A private PDF and EPUB reading room with tactile page turns, 13,845 books, notes and offline reading.",
   "scripts": {
     "audit:security": "npm audit --omit=dev --audit-level=high",
     "preview": "node scripts/serve-local.cjs",
@@ -38,7 +38,9 @@
     "test:reader:single": "node scripts/check-single-fold.cjs",
     "test:project": "node scripts/check-project-layout.cjs",
     "test:reader:epub": "node scripts/check-epub-room.cjs && node scripts/check-epub-interactions.cjs && node scripts/check-epub-curl.cjs",
-    "test:library:10000": "node scripts/check-library-10000.cjs"
+    "test:library:10000": "node scripts/check-library-10000.cjs",
+    "test:library:broad": "node scripts/check-library-broad.cjs",
+    "test:catalogue:languages": "node scripts/check-catalogue-languages.cjs"
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",

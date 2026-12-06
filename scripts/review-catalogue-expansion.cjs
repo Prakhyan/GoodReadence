@@ -13,7 +13,7 @@ let accepted=readLines(folder+'/accepted.ndjson');const held=readLines(folder+'/
 const norm=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const workKey=b=>norm(b.title.split(/[:;\n]/)[0].replace(/^(the|an|a)\s+/i,''))+':'+b.author.toLowerCase().split(/[\s,]+/).filter(Boolean).sort().map(norm).join('');
 const workKeys=new Set();
-const proof=JSON.parse(fs.readFileSync('docs/catalogue-edition-audit.json')),textHashes=new Set([...proof.records,...accepted.map(r=>r.proof)].map(r=>r.sourceTextSha256));
+const proof=JSON.parse(fs.readFileSync('docs/catalogue-edition-audit.json')),textHashes=new Set([...proof.records,...accepted.map(r=>r.proof)].flatMap(r=>[r.sourceTextSha256,r.bodyTextSha256]).filter(Boolean));
 const cached=new Map();for(const parent of fs.readdirSync('research').filter(f=>f.startsWith('expansion-'))){const dir=path.join('research',parent,'rdf');if(fs.existsSync(dir))for(const name of fs.readdirSync(dir))if(/^\d+\.rdf$/.test(name))cached.set(name,path.join(dir,name))}
 const rdfOf=b=>{const file=cached.get(b.id+'.rdf');return file?fs.readFileSync(file,'utf8'):''};
 for(const b of baseline)for(const key of keys(identify(b,rdfOf(b))))workKeys.add(key);
@@ -34,7 +34,7 @@ function worker(){
 }
 function checkpoint(){fs.writeFileSync(folder+'/progress.json',JSON.stringify({target,accepted:accepted.length,held:held.length,reviewed,pool:candidates.length,latest:accepted.at(-1)?.book.title},null,2))}
 function removeTemporary(file){const resolved=path.resolve(file),parent=path.resolve(folder+'/temporary-sources')+path.sep;if(!resolved.startsWith(parent))throw Error('Unexpected source cleanup path');if(fs.existsSync(file))fs.unlinkSync(file)}
-(async()=>{const workers=Array.from({length:Number(process.env.CATALOGUE_REVIEW_WORKERS)||4},worker);try{await Promise.all(workers.map(async w=>{
+(async()=>{const runtime=process.env.CATALOGUE_RUNTIME_REVIEW==='1'?await require('./review-source-runtime.cjs').create():null;const workers=Array.from({length:Number(process.env.CATALOGUE_REVIEW_WORKERS)||4},worker);try{await Promise.all(workers.map(async w=>{
  while(next<candidates.length&&accepted.length<target&&!stopping&&!fs.existsSync(stopFile)){
   if(cooldownUntil>Date.now())await pause(cooldownUntil-Date.now());
   const candidate=candidates[next++];if(done.has(candidate.id))continue;done.add(candidate.id);if(partialTitle(candidate.title)){held.push({id:candidate.id,title:candidate.title,reason:'Separate partial volume or adapted text'});fs.appendFileSync(folder+'/held.ndjson',JSON.stringify(held.at(-1))+'\n');reviewed++;continue}
@@ -45,8 +45,9 @@ function removeTemporary(file){const resolved=path.resolve(file),parent=path.res
    const metadata=await w.query({op:'metadata',candidate,rdf});if(!metadata.ok)throw Error(metadata.error);
    await downloadSource(metadata.result.mirror,epub);
    result=await w.query({op:'edition',book:metadata.result,epub});if(!result.ok)throw Error(result.error);
-   const row=result.result,identity=identify(row.book,fs.readFileSync(rdf,'utf8'));if(keys(identity).some(key=>workKeys.has(key)))throw Error('Duplicate underlying work or alternate source title');row.book.workIdentity=identity;if(textHashes.has(row.proof.sourceTextSha256))throw Error('Duplicate complete source text');
-   for(const key of keys(identity))workKeys.add(key);textHashes.add(row.proof.sourceTextSha256);row.proof.editionFingerprint=fingerprint(row.book);accepted.push(row);fs.appendFileSync(folder+'/accepted.ndjson',JSON.stringify(row)+'\n');
+   if(runtime){const checked=await runtime.review(result.result,epub);result.result.proof.browserOpen=checked;result.result.book.rightsReview.browserOpen=checked}
+   const row=result.result,identity=identify(row.book,fs.readFileSync(rdf,'utf8'));if(keys(identity).some(key=>workKeys.has(key)))throw Error('Duplicate underlying work or alternate source title');row.book.workIdentity=identity;if([row.proof.sourceTextSha256,row.proof.bodyTextSha256].filter(Boolean).some(hash=>textHashes.has(hash)))throw Error('Duplicate complete source text');
+   for(const key of keys(identity))workKeys.add(key);for(const hash of [row.proof.sourceTextSha256,row.proof.bodyTextSha256].filter(Boolean))textHashes.add(hash);row.proof.editionFingerprint=fingerprint(row.book);accepted.push(row);fs.appendFileSync(folder+'/accepted.ndjson',JSON.stringify(row)+'\n');
    // A few ignored fixtures support browser conversion checks. Other source bytes
    // are discarded after their full review, never copied into Git or dist.
    if(accepted.length<=8||accepted.length%250===0){const fixtures=folder+'/fixtures';fs.mkdirSync(fixtures,{recursive:true});fs.copyFileSync(epub,fixtures+'/'+candidate.id+'.epub')}
@@ -54,6 +55,6 @@ function removeTemporary(file){const resolved=path.resolve(file),parent=path.res
   finally{removeTemporary(epub);reviewed++;checkpoint();if(reviewed%20===0)console.log('Reviewed',reviewed,'accepted',accepted.length,'held',held.length,'/',candidates.length)}
   await pause(150);
  }
- }));}finally{workers.forEach(w=>w.close());checkpoint()}
+ }));}finally{workers.forEach(w=>w.close());if(runtime)await runtime.close();checkpoint()}
  console.log(accepted.length>=target||next>=candidates.length?'Review batch complete:':'Review checkpoint saved:',accepted.length,'accepted;',held.length,'held. Source files remain external.');
 })().catch(e=>{stopping=true;console.error(e);process.exitCode=1});

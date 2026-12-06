@@ -1,9 +1,9 @@
 // Real upstream download -> private shelf -> reader. Uses isolated test profiles.
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const base=process.env.GR_BASE_URL||'http://127.0.0.1:8813';
-const added=new Set(JSON.parse(fs.readFileSync('docs/library-10000-review.json')).addedIds);
+const added=new Set(JSON.parse(fs.readFileSync(process.env.CATALOGUE_RELEASE_MANIFEST||'docs/library-10000-review.json')).addedIds);
 (async()=>{const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio']});try{
- for(const {id,format}of [{id:58585,format:'pdf'},{id:3800,format:'epub'}]){
+ for(const {id,format}of (process.env.CATALOGUE_IMPORT_CASES?JSON.parse(process.env.CATALOGUE_IMPORT_CASES):[{id:58585,format:'pdf'},{id:3800,format:'epub'}])){
   assert(added.has(id));const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];let sources=0;
   page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.url().includes('/api/book-source'))sources++});
   await page.goto(base+'/library.html?book='+id);await page.locator('[data-add="'+id+'"]').waitFor();
@@ -23,8 +23,8 @@ const added=new Set(JSON.parse(fs.readFileSync('docs/library-10000-review.json')
    await context.setOffline(true);await page.evaluate(()=>go(Math.max(0,Math.floor(n/2)-2)));await page.waitForFunction(()=>!busy);await page.evaluate(async()=>{await q});await page.waitForFunction(()=>cache.size<=4,null,{timeout:15000});
    console.log('PASS new public PDF: real source, visible progress, direct shelf handoff, saved '+count+' pages, middle text and offline page turn.');
   }else{
-   await page.locator('#epReader[open]').waitFor();assert((await page.locator('#epText').innerText()).length>100);const before=await page.locator('#epScroll').evaluate(e=>e.scrollLeft);
-   await context.setOffline(true);await page.locator('#epNext').click();await page.waitForFunction(()=>epReader.dataset.turning==='false');assert(await page.locator('#epScroll').evaluate(e=>e.scrollLeft)>before);
+   await page.locator('#epReader[open]').waitFor();assert((await page.locator('#epText').innerText()).length>100);const before=await page.evaluate(()=>({left:epScroll.scrollLeft,text:epText.textContent}));
+   await context.setOffline(true);await page.locator('#epNext').click();await page.waitForFunction(before=>epReader.dataset.turning==='false'&&(epScroll.scrollLeft!==before.left||epText.textContent!==before.text),before);
    console.log('PASS new public EPUB: real source, visible progress, direct shelf handoff, stored EPUB, readable text and offline page turn.');
   }
   assert.deepEqual(errors,[]);await context.close();

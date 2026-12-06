@@ -12,5 +12,11 @@ function identify(book,rdf=''){
 // as proof that two already-reviewed books are identical.
 function keys(identity){const prefix=identity.language+':';return[prefix+'title:'+identity.author+':'+identity.title,...(identity.authorAgent?[prefix+'agent:'+identity.authorAgent+':'+identity.title]:[])]}
 function referenceKeys(identity){return identity.references.map(r=>identity.language+':reference:'+r)}
-const partialTitle=title=>/\bv\.\s*(?:\d+|[ivxlcdm]+)\b|\bvol(?:ume)?s?\.?\s*(?:\d+|[ivxlcdm]+)\b|\b(?:part|book)\s+(?:the\s+)?(?:[ivxlcdm\d]+|first|second|third|fourth|one|two|three)\b|\b(?:abridged|retold|epitome|selections)\b|^letters to his son,?\s+\d{4}\b/i.test(title);
-module.exports={identify,keys,referenceKeys,titleKey,partialTitle};
+const partialTitle=title=>/\bv\.\s*(?:\d+|[ivxlcdm]+)\b|\bvol(?:ume)?s?\.?\s*(?:\d+|[ivxlcdm]+)\b|\b(?:part|book)\s+(?:the\s+)?(?:[ivxlcdm\d]+|first|second|third|fourth|one|two|three)\b|\b(?:tome|tomo|band|deel|osa|bind|parte)\s*[.:,-]?\s*(?:\d+|[ivxlcdm]+|premier|première|deuxième|primero|segundo|tercero|erste[rsn]?|zweite[rsn]?|dritte[rsn]?)\b|\b(?:erste[rsn]?|zweite[rsn]?|dritte[rsn]?|vierte[rsn]?|fünfte[rsn]?|sechste[rsn]?|siebente[rsn]?)\s+band\b|\b(?:abridged|retold|epitome|selections)\b|^letters to his son,?\s+\d{4}\b/i.test(title);
+const incompleteTitle=title=>partialTitle(title)||/\b(?:chapters?|chapitres?|cap[ií]tulos?|hoofdstuk)\s+(?:\d+|[ivxlcdm]+)(?:\b|[–-])|\b\d{1,2}\s*\/\s*\d{1,2}\b|\b(?:tomes?|tomos?|volumen|volumina|band|bände|teil|theil|deel|delen|osa|bind|parte|partie)\b|\bpages?\s+\d+\s*[-–]\s*\d+\b|\b(?:extracts? from|selected chapters|sample chapter|preview edition|adapted|condensed)\b/i.test(title);
+function overlappingTitles(){
+ const groups=new Map();
+ const groupsFor=identity=>[identity.language+':name:'+identity.author,...(identity.authorAgent?[identity.language+':agent:'+identity.authorAgent]:[])];
+ return{has(identity){return groupsFor(identity).some(key=>(groups.get(key)||[]).some(title=>Math.min(title.length,identity.title.length)>=12&&(title.startsWith(identity.title)||identity.title.startsWith(title))))},add(identity){for(const key of groupsFor(identity)){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(identity.title)}}};
+}
+module.exports={identify,keys,referenceKeys,titleKey,partialTitle:incompleteTitle,overlappingTitles};

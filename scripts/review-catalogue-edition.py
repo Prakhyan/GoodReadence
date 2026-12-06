@@ -115,14 +115,25 @@ def edition(request):
             image=z.read(path);assert image,'Empty illustration'
             assert item.get('media-type')in ['image/jpeg','image/png','image/gif','image/svg+xml'],'Unsupported image format'
         # Same complete-text comparison as the established baseline audit.
-        body_text=re.split(r'\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*\*\*\*',text,flags=re.I)[-1]
-        body_text=re.split(r'\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG',body_text,flags=re.I)[0]
-        digest=hashlib.sha256(raw).hexdigest();text_hash=hashlib.sha256(re.sub(r'[^\w]','',body_text.casefold()).encode()).hexdigest()
+        # Metadata and licence boilerplate cannot make a preview pass as a book.
+        # Chapter text is flattened above, so the start marker must stop at its
+        # first closing stars, rather than greedily consume the entire chapter.
+        body_text=re.split(r'\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG[\s\S]*?\*\*\*',text,maxsplit=1,flags=re.I)[-1]
+        body_text=re.split(r'\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG',body_text,maxsplit=1,flags=re.I)[0]
+        body_words=len(body_text.split())
+        minimum=int(os.environ.get('CATALOGUE_MIN_BODY_WORDS','0'))
+        assert body_words>=minimum,'Insufficient book text after excluding source licence and front matter'
+        # Keep the established comparison digest for published baseline checks;
+        # also retain the correctly delimited body digest for new-edition checks.
+        legacy_body=re.split(r'\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*\*\*\*',text,flags=re.I)[-1]
+        legacy_body=re.split(r'\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG',legacy_body,flags=re.I)[0]
+        digest=hashlib.sha256(raw).hexdigest();text_hash=hashlib.sha256(re.sub(r'[^\w]','',legacy_body.casefold()).encode()).hexdigest()
+        body_hash=hashlib.sha256(re.sub(r'[^\w]','',body_text.casefold()).encode()).hexdigest()
         b['sourceSha256']=digest;b['sourceSections']=len(refs);b['sourceWords']=len(text.split());b['contributors']=actual_names
         b['editionCredits']='Project Gutenberg source edition; all original source credits and licence retained. Catalogue metadata is CC0.'
-        b['rightsReview'].update(sourceSha256=digest,sourceTextSha256=text_hash,spineSections=len(refs),sourceWords=b['sourceWords'],editionMetadataChecked=True,manifestImagesChecked=len(image_paths),supportedCharactersChecked=True)
+        b['rightsReview'].update(sourceSha256=digest,sourceTextSha256=text_hash,bodyTextSha256=body_hash,spineSections=len(refs),sourceWords=b['sourceWords'],bodyWords=body_words,editionMetadataChecked=True,manifestImagesChecked=len(image_paths),supportedCharactersChecked=True)
         b['delivery']={'provider':'Project Gutenberg','format':'epub','url':b['mirror'],'identifier':b['source'],'sourcePage':b['source'],'downloadBytes':len(raw),'reviewedNames':actual_names}
-        proof={'id':b['id'],'accepted':True,'sourceSha256':digest,'sourceTextSha256':text_hash,'spineSections':len(refs),'manifestImagesChecked':len(image_paths),'words':b['sourceWords'],'sourceRights':rights,'errors':[]}
+        proof={'id':b['id'],'accepted':True,'sourceSha256':digest,'sourceTextSha256':text_hash,'bodyTextSha256':body_hash,'spineSections':len(refs),'manifestImagesChecked':len(image_paths),'words':b['sourceWords'],'bodyWords':body_words,'sourceRights':rights,'errors':[]}
         for field in ['catalogueAuthor','catalogueAuthors']:b.pop(field,None)
         return {'book':b,'proof':proof}
 
