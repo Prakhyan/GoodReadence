@@ -33,14 +33,15 @@
   modes.append(box,draw,eraser);panel.append(document.querySelector('#mp'),document.querySelector('#inkControls'));
   document.querySelector('#inkErase').hidden=true;document.querySelector('#inkClear').hidden=true;document.querySelector('#inkDone').hidden=true;
   const colours=document.querySelector('#inkColours');panel.insertBefore(colours,document.querySelector('#inkControls'));
-  colours.querySelectorAll('button').forEach((swatch,index)=>{const choose=swatch.onclick;swatch.onclick=()=>{choose();mkc=index;paintMk();colours.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===swatch)))}});
+  colours.querySelectorAll('button').forEach((swatch,index)=>{const choose=swatch.onclick;swatch.onclick=()=>{choose();if(!mk&&!window.freehandActive)box.click();mkc=index;paintMk();colours.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===swatch)));toggle.setAttribute('aria-pressed','true');window.GRMarking?.tuck(panel,toggle)}});
   const originalBox=box.onclick;box.onclick=()=>{originalBox();colours.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mkc)))};
 
-  const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');if(window.freehandActive)draw.click();if(mk)box.click();if(er)eraser.click()};
-  toggle.onclick=()=>{if(!panel.hidden){close();return}panel.hidden=false;toggle.setAttribute('aria-expanded','true')};
+  const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-pressed','false');if(window.freehandActive)draw.click();if(mk)box.click();if(er)eraser.click()};
+  toggle.onclick=()=>{if(!panel.hidden){close();return}window.GRMarking?.reveal(panel);panel.hidden=false;toggle.setAttribute('aria-expanded','true')};
+  eraser.addEventListener('click',()=>{if(er){toggle.setAttribute('aria-pressed','true');window.GRMarking?.tuck(panel,toggle)}});
   document.querySelector('#annotationClose').onclick=close;
   document.querySelector('#inkDone').addEventListener('click',close);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();toggle.focus()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!panel.hidden||toggle.getAttribute('aria-pressed')==='true')){close();toggle.focus()}});
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!group.contains(e.target)&&!document.querySelector('#stage').contains(e.target))close()});
   const reset=window.readerReset;window.readerReset=()=>{close();reset?.()};
 })();
