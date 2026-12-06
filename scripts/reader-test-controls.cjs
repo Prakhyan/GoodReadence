@@ -1,0 +1,5 @@
+// Follow the visible controls in either the compact or desktop reading console.
+exports.pdfView=async(page,value)=>{const select=page.locator('#readingView'),compact=!(await select.isVisible());if(compact)await page.locator('#readerSettingsButton').click();await select.selectOption(value);if(compact)await page.locator('#px').click()};
+exports.epTypography=async page=>{if(await page.locator('#epType').isVisible())await page.locator('#epType').click();else{if(await page.locator('#epPanel').isVisible())await page.getByRole('button',{name:'Close reading panel',exact:true}).click();await page.locator('#epSettingsButton').click();await page.locator('#epPanel').getByRole('button',{name:'Typography',exact:true}).click()}};
+
+exports.epView=async(page,value)=>{const select=page.locator('#epReadingView');if(await select.isVisible())await select.selectOption(value);else{await page.locator('#epSettingsButton').click();await page.getByLabel('Book page view',{exact:true}).selectOption(value);await page.getByRole('button',{name:'Close reading panel',exact:true}).click()}};

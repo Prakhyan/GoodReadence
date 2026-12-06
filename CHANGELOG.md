@@ -6,7 +6,7 @@ Notes, typography and reading history.
 
 Read EPUBs in the reading room, search saved notes, export Markdown, choose custom fonts and night themes, and save articles for offline reading. Browse 13,845 public-library books, with language filters and complete-source opening checks.
 
-Includes: 1.8.0, 1.8.1, 1.8.2, 1.8.3, 1.8.4, 1.8.5, 1.8.6, 1.8.7, 1.8.8, 1.8.9, 1.8.10, 1.8.11, 1.8.12, 1.8.13, 1.8.14, 1.8.15, 1.8.16, 1.8.17.
+Includes: 1.8.0, 1.8.1, 1.8.2, 1.8.3, 1.8.4, 1.8.5, 1.8.6, 1.8.7, 1.8.8, 1.8.9, 1.8.10, 1.8.11, 1.8.12, 1.8.13, 1.8.14, 1.8.15, 1.8.16, 1.8.17, 1.8.18.
 
 ## Version 1.7
 

@@ -1,3 +1,4 @@
+const {pdfView,epTypography}=require('./reader-test-controls.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const base=process.env.GR_BASE_URL||'http://127.0.0.1:8806';
 const output='research/reader-fit';fs.mkdirSync(output,{recursive:true});
@@ -61,13 +62,13 @@ async function contrast(page,selector){return page.locator(selector).evaluateAll
   }
   await page.evaluate(()=>{home();GRDemo.open()});await page.locator('#epReader').waitFor({state:'visible'});
   for(const appearance of ['light','dark']){
-   await page.evaluate(a=>GRAppearance.set(a),appearance);await page.locator('#epType').click();
+   await page.evaluate(a=>GRAppearance.set(a),appearance);await epTypography(page);
    for(const value of ['','oled','amber']){
     await page.getByLabel('Reading theme',{exact:true}).selectOption(value);
     const controls=await contrast(page,'#epReader button,#epReader select');assert(controls.every(c=>c.ratio>=4.5),JSON.stringify({appearance,value,failed:controls.filter(c=>c.ratio<4.5)}));
    }
   }
-  await page.locator('#epMenu').click();await page.locator('#epPanel').getByRole('button',{name:'Library',exact:true}).click();
+  if(await page.locator('#epPanel').isVisible())await page.getByRole('button',{name:'Close reading panel',exact:true}).click();await page.locator('#epMenu').click();await page.locator('#epPanel').getByRole('button',{name:'Library',exact:true}).click();
   assert.deepEqual(errors,[]);await context.close();console.log('PASS '+(mobile?'phone':'desktop')+': readable controls across two appearances and six paper themes; curl bounded at 61 poses; no landing shift.');
  }
  // Shared buttons on the public pages follow the same appearance.
